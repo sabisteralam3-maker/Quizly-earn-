@@ -720,7 +720,14 @@
       <div class="splash-progress-track">
         <div id="splash-fill" class="splash-progress-fill"></div>
       </div>
-      <div id="splash-label" style="font-size: 12px; font-weight: 700; margin-top: 8px; color: #e0f2fe;">Loading...</div>
+      <div id="splash-label" style="font-size: 12px; font-weight: 700; margin-top: 8px; color: #e0f2fe; text-align: center; max-width: 92%;">Initializing...</div>
+      <div id="splash-error-box" class="hidden" style="margin-top: 12px; width: 92%; background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(252, 165, 165, 0.65); border-radius: 18px; padding: 12px; text-align: center;">
+        <div id="splash-error-msg" style="font-size: 11.5px; font-weight: 700; color: #fecaca; margin-bottom: 10px; line-height: 1.4;"></div>
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <button type="button" class="btn-3d-green" style="padding: 9px 16px; font-size: 12px; flex: 1;" onclick="retryAppStartup()">🔄 Retry Verification</button>
+          <button type="button" class="btn-3d-gold" style="padding: 9px 14px; font-size: 12px;" onclick="fallbackToJoinGate()">Open Channels</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1239,8 +1246,9 @@
 
   <script>
     /* ============================================================
-       JOINORA TELEGRAM-ONLY MINI APP — PRODUCTION FRONTEND
-       Zero bot tokens, zero demo/fake users, strict Telegram WebApp SDK
+       JOINORA TELEGRAM-ONLY MINI APP — RESILIENT STARTUP & SYNC
+       Prevents splash freeze via AbortController timeouts, safe
+       Telegram SDK polling, non-blocking Firebase reads, & retry UI
        ============================================================ */
     const firebaseConfig = {
       apiKey: "AIzaSyCvEyDWAVdCoHokIQaNwSTTwZb8pOBTSQs",
@@ -1251,41 +1259,18 @@
       messagingSenderId: "636229575574",
       appId: "1:636229575574:web:ee333a523114d4976e33b7"
     };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
 
-    // Configure your deployed HTTPS Node.js backend URL (same origin if served together)
-    const BACKEND_URL = window.JOINORA_BACKEND_URL || "";
+    // Configure your deployed HTTPS Node.js backend URL (falls back to same-origin if unset)
+    const BACKEND_URL = (window.JOINORA_BACKEND_URL || "").replace(/\/$/, "");
+    const REQUEST_TIMEOUT_MS = 8500;
+    const MAX_SPLASH_WAIT_MS = 14000;
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const initDataRaw = tg ? tg.initData : "";
-    const telegramUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-
-    function isRunningInsideTelegram() {
-      if (!tg || !initDataRaw || initDataRaw.trim().length < 16) return false;
-      if (!telegramUser || !telegramUser.id) return false;
-      const platform = String(tg.platform || "").toLowerCase();
-      if (!platform || platform === "unknown") return false;
-      return true;
-    }
-
-    function enforceTelegramOnlyEnvironment() {
-      if (!isRunningInsideTelegram()) {
-        const splash = document.getElementById("splash-screen");
-        const shell = document.querySelector(".app-shell");
-        const lockScreen = document.getElementById("telegram-only-screen");
-        if (splash) splash.style.display = "none";
-        if (shell) shell.style.display = "none";
-        if (lockScreen) lockScreen.style.display = "flex";
-        return false;
-      }
-      return true;
-    }
+    let db = null;
+    let tg = null;
+    let initDataRaw = "";
+    let telegramUser = null;
+    let listenersAttached = false;
+    let splashWatchdogTimer = null;
 
     const DEFAULT_CHANNELS = [
       { id: "ch1", name: "Joinora VIP Loot", username: "@JoinoraVIP", chatId: "-1002389104412", url: "https://t.me/+-RdwIBon04cyYjVl", icon: "✈️", gradient: "linear-gradient(135deg, #38bdf8, #2563eb)", mandatory: true, active: true, order: 1 },
@@ -1318,77 +1303,257 @@
       leaderboardPeriod: "weekly"
     };
 
-    async function apiPost(path, body = {}) {
-      const res = await fetch(`${BACKEND_URL}${path}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-telegram-init-data": initDataRaw
-        },
-        body: JSON.stringify(body)
+    /* ============================================================
+       TIMEOUT & PROMISE HELPERS (NEVER HANGS INDEFINITELY)
+       ============================================================ */
+    function withTimeout(promise, ms, label = "Operation timed out") {
+      let timerId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error(label)), ms);
       });
-      return res.json();
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
     }
 
-    async function bootJoinoraApp() {
-      if (!enforceTelegramOnlyEnvironment()) return;
+    async function apiPost(path, body = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(`${BACKEND_URL}${path}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-telegram-init-data": initDataRaw
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error(`Backend returned non-JSON (${res.status}). Check BACKEND_URL deployment path.`);
+        }
+        if (!res.ok && data && !data.error) {
+          data.error = `HTTP ${res.status}`;
+        }
+        return data;
+      } catch (err) {
+        if (err.name === "AbortError") {
+          return { ok: false, error: `Server request timed out after ${Math.round(timeoutMs / 1000)}s. Tap Retry.` };
+        }
+        return { ok: false, error: err.message || "Network connection error" };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
+    /* ============================================================
+       SAFE TELEGRAM SDK INITIALIZATION (BOUNDED WAIT)
+       ============================================================ */
+    async function waitForTelegramWebApp(maxWaitMs = 2200) {
+      const start = Date.now();
+      while (Date.now() - start < maxWaitMs) {
+        if (window.Telegram && window.Telegram.WebApp) {
+          return window.Telegram.WebApp;
+        }
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    }
+
+    function isRunningInsideTelegram(webApp) {
+      if (!webApp) return false;
+      const raw = String(webApp.initData || "").trim();
+      const user = webApp.initDataUnsafe && webApp.initDataUnsafe.user;
+      const platform = String(webApp.platform || "").toLowerCase();
+      if (raw.length < 16 || !user || !user.id) return false;
+      if (!platform || platform === "unknown") return false;
+      return true;
+    }
+
+    function enforceTelegramOnlyEnvironment(webApp) {
+      if (!isRunningInsideTelegram(webApp)) {
+        clearTimeout(splashWatchdogTimer);
+        const splash = document.getElementById("splash-screen");
+        const shell = document.querySelector(".app-shell");
+        const lockScreen = document.getElementById("telegram-only-screen");
+        if (splash) splash.style.display = "none";
+        if (shell) shell.style.display = "none";
+        if (lockScreen) lockScreen.style.display = "flex";
+        return false;
+      }
+      return true;
+    }
+
+    /* ============================================================
+       SAFE FIREBASE INITIALIZATION (SINGLETON, NON-BLOCKING)
+       ============================================================ */
+    function initFirebaseSingleton() {
+      try {
+        if (typeof firebase === "undefined") {
+          console.warn("[JOINORA] Firebase SDK unavailable; continuing via backend API.");
+          return null;
+        }
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        return firebase.database();
+      } catch (err) {
+        console.error("[JOINORA] Firebase init warning:", err.message);
+        try {
+          return firebase.database();
+        } catch (_) {
+          return null;
+        }
+      }
+    }
+
+    /* ============================================================
+       SPLASH SCREEN UI HELPERS & WATCHDOG
+       ============================================================ */
+    function setSplashProgress(pct, text) {
       const fill = document.getElementById("splash-fill");
       const label = document.getElementById("splash-label");
-      const splash = document.getElementById("splash-screen");
-
-      fill.style.width = "35%";
-      label.textContent = "Verifying Telegram Identity...";
-
-      const chSnap = await db.ref("joinora/channels").once("value");
-      if (!chSnap.exists()) {
-        const seed = {};
-        DEFAULT_CHANNELS.forEach((c) => { seed[c.id] = c; });
-        await db.ref("joinora/channels").set(seed);
-      }
-
-      fill.style.width = "68%";
-      label.textContent = "Checking Channel Memberships...";
-
-      const bootRes = await apiPost("/api/session/bootstrap");
-      if (!bootRes.ok) {
-        label.textContent = bootRes.error || "Verification error";
-        showToast(`❌ ${bootRes.error || "Backend verification failed"}`);
-        return;
-      }
-
-      APP_STATE.user = bootRes.user;
-      APP_STATE.channelsVerified = !!bootRes.membership.allMandatoryVerified;
-      APP_STATE.channels = bootRes.membership.channels || [];
-      APP_STATE.missingChannels = bootRes.membership.missingChannels || [];
-
-      attachRealtimeListeners(String(telegramUser.id));
-
-      fill.style.width = "100%";
-      label.textContent = APP_STATE.channelsVerified ? "Verified! Opening Home..." : "Channel Verification Required";
-
-      setTimeout(() => {
-        splash.classList.add("fade-out");
-        setTimeout(() => { splash.style.display = "none"; }, 420);
-
-        if (APP_STATE.channelsVerified) {
-          if (bootRes.referralResult && bootRes.referralResult.rewarded) {
-            showToast("🎉 Referral verified! Your inviter received 1 Scratch Card.");
-          }
-          switchScreen("home");
-        } else {
-          renderChannels();
-          switchScreen("join");
-        }
-      }, 650);
+      if (fill) fill.style.width = pct;
+      if (label) label.textContent = text;
     }
 
+    function showSplashError(errorText) {
+      clearTimeout(splashWatchdogTimer);
+      setSplashProgress("100%", "Verification Paused");
+      const box = document.getElementById("splash-error-box");
+      const msg = document.getElementById("splash-error-msg");
+      if (msg) msg.textContent = errorText;
+      if (box) box.classList.remove("hidden");
+    }
+
+    function hideSplashScreen() {
+      clearTimeout(splashWatchdogTimer);
+      const splash = document.getElementById("splash-screen");
+      if (!splash || splash.style.display === "none") return;
+      splash.classList.add("fade-out");
+      setTimeout(() => {
+        splash.style.display = "none";
+      }, 380);
+    }
+
+    function fallbackToJoinGate() {
+      if (!APP_STATE.channels.length) {
+        APP_STATE.channels = DEFAULT_CHANNELS.map((c) => ({ ...c, verified: false, status: "not_joined" }));
+      }
+      APP_STATE.channelsVerified = false;
+      renderChannels();
+      hideSplashScreen();
+      switchScreen("join");
+      showToast("⚠️ Tap Check Membership once your connection is ready.");
+    }
+
+    function retryAppStartup() {
+      const box = document.getElementById("splash-error-box");
+      if (box) box.classList.add("hidden");
+      bootJoinoraApp();
+    }
+
+    /* ============================================================
+       ORDERED STARTUP FLOW (NEVER FREEZES)
+       ============================================================ */
+    async function bootJoinoraApp() {
+      clearTimeout(splashWatchdogTimer);
+      splashWatchdogTimer = setTimeout(() => {
+        showSplashError("Startup took longer than expected. Check your network or backend URL and tap Retry.");
+      }, MAX_SPLASH_WAIT_MS);
+
+      try {
+        // Step 1 & 2: Initialize Telegram WebApp SDK
+        setSplashProgress("22%", "Connecting to Telegram SDK...");
+        tg = await waitForTelegramWebApp(2200);
+        if (tg) {
+          try { tg.ready(); } catch (_) {}
+          try { tg.expand(); } catch (_) {}
+        }
+
+        // Step 3: Enforce Telegram-only environment
+        if (!enforceTelegramOnlyEnvironment(tg)) return;
+
+        initDataRaw = tg.initData;
+        telegramUser = tg.initDataUnsafe.user;
+
+        // Step 4: Initialize Firebase singleton (non-blocking)
+        setSplashProgress("45%", "Connecting to JOINORA Cloud...");
+        db = initFirebaseSingleton();
+
+        if (db) {
+          withTimeout(db.ref("joinora/channels").once("value"), 4500, "Firebase channel read timeout")
+            .then(async (chSnap) => {
+              if (!chSnap.exists()) {
+                const seed = {};
+                DEFAULT_CHANNELS.forEach((c) => { seed[c.id] = c; });
+                await db.ref("joinora/channels").set(seed).catch(() => {});
+              }
+            })
+            .catch((e) => console.warn("[JOINORA] Non-critical channel seed skipped:", e.message));
+        }
+
+        // Step 5 & 6: Validate Telegram initData + Verify Channel Memberships via Backend
+        setSplashProgress("72%", "Verifying Telegram Session & Channels...");
+        const bootRes = await apiPost("/api/session/bootstrap", {}, REQUEST_TIMEOUT_MS);
+
+        if (!bootRes || !bootRes.ok) {
+          showSplashError(
+            (bootRes && bootRes.error)
+              ? bootRes.error
+              : "Could not reach JOINORA backend server. Verify deployment & bot token."
+          );
+          return;
+        }
+
+        // Step 7: Hydrate User Profile, Wallet & Membership Memory
+        APP_STATE.user = bootRes.user;
+        APP_STATE.channels = (bootRes.membership && bootRes.membership.channels && bootRes.membership.channels.length)
+          ? bootRes.membership.channels
+          : DEFAULT_CHANNELS.map((c) => ({ ...c, verified: false, status: "not_joined" }));
+        APP_STATE.missingChannels = (bootRes.membership && bootRes.membership.missingChannels) || [];
+        APP_STATE.channelsVerified = Boolean(bootRes.membership && bootRes.membership.allMandatoryVerified);
+
+        syncUserAndWalletUI();
+        attachRealtimeListeners(String(telegramUser.id));
+
+        // Step 8 & 9: Dismiss Splash & Open Home (if verified) or Join Channels Gate
+        setSplashProgress("100%", APP_STATE.channelsVerified ? "Verified! Opening Home..." : "Channel Join Required");
+
+        setTimeout(() => {
+          hideSplashScreen();
+          if (APP_STATE.channelsVerified) {
+            if (bootRes.referralResult && bootRes.referralResult.rewarded) {
+              showToast("🎉 Referral verified! Your inviter earned 1 Scratch Card.");
+            }
+            switchScreen("home");
+          } else {
+            renderChannels();
+            switchScreen("join");
+          }
+        }, 350);
+      } catch (err) {
+        console.error("[JOINORA] Boot error:", err);
+        showSplashError(err.message || "Unexpected startup error. Tap Retry.");
+      }
+    }
+
+    /* ============================================================
+       REALTIME FIREBASE LISTENERS (ATTACHED ONCE, ERROR-SAFE)
+       ============================================================ */
     function attachRealtimeListeners(tgId) {
+      if (!db || listenersAttached) return;
+      listenersAttached = true;
+
+      const onErr = (label) => (err) => console.warn(`[JOINORA] Firebase listener (${label}):`, err.message);
+
       db.ref(`joinora/users/${tgId}`).on("value", (snap) => {
         if (!snap.exists()) return;
         APP_STATE.user = snap.val();
         syncUserAndWalletUI();
-      });
+      }, onErr("user"));
 
       db.ref(`joinora/userMemberships/${tgId}`).on("value", (snap) => {
         const memMap = snap.val() || {};
@@ -1408,7 +1573,7 @@
           showToast("⚠️ Mandatory channel left! Rejoin to unlock features.");
           switchScreen("join");
         }
-      });
+      }, onErr("memberships"));
 
       db.ref(`joinora/scratchCards/${tgId}`).on("value", (snap) => {
         const val = snap.val() || {};
@@ -1417,26 +1582,26 @@
         if (firstUnclaimed) APP_STATE.activeScratchId = firstUnclaimed.id;
         syncUserAndWalletUI();
         renderScratchHistory();
-      });
+      }, onErr("scratchCards"));
 
       db.ref(`joinora/referrals/${tgId}`).on("value", (snap) => {
         const val = snap.val() || {};
         APP_STATE.referrals = Object.values(val).reverse();
         renderReferrals();
-      });
+      }, onErr("referrals"));
 
       db.ref(`joinora/transactions/${tgId}`).limitToLast(30).on("value", (snap) => {
         const val = snap.val() || {};
         APP_STATE.transactions = Object.values(val).reverse();
         renderTransactions();
-      });
+      }, onErr("transactions"));
 
       db.ref("joinora/redeemRequests").orderByChild("telegramId").equalTo(tgId).on("value", (snap) => {
         const val = snap.val() || {};
         APP_STATE.redeemOrders = Object.entries(val).map(([id, r]) => ({ id, ...r })).reverse();
         renderGplayOrders();
         renderRedeemHistory();
-      });
+      }, onErr("redeemRequests"));
 
       db.ref("joinora/users").on("value", (snap) => {
         const val = snap.val() || {};
@@ -1444,7 +1609,7 @@
           .filter((u) => !u.blocked)
           .sort((a, b) => Number(b.totalEarned || 0) - Number(a.totalEarned || 0));
         renderLeaderboards();
-      });
+      }, onErr("leaderboard"));
 
       db.ref("joinora/economy").on("value", (snap) => {
         if (snap.exists()) {
@@ -1453,16 +1618,20 @@
           APP_STATE.maxRedeem = Number(e.maxRedeem || 1000);
           syncUserAndWalletUI();
         }
-      });
+      }, onErr("economy"));
 
       db.ref("joinora/appSettings").on("value", (snap) => {
         if (snap.exists() && snap.val().supportUsername) {
           APP_STATE.supportUsername = snap.val().supportUsername;
-          document.getElementById("dynamic-support-user").textContent = APP_STATE.supportUsername;
+          const el = document.getElementById("dynamic-support-user");
+          if (el) el.textContent = APP_STATE.supportUsername;
         }
-      });
+      }, onErr("appSettings"));
     }
 
+    /* ============================================================
+       NAVIGATION & HEADER
+       ============================================================ */
     const SCREEN_META = {
       join: { title: "Join All Channels", back: false, rightIcon: "🎧" },
       home: { title: "JOINORA", back: false, rightIcon: "🔔" },
@@ -1520,6 +1689,9 @@
       else showToast("🔔 Real-time Telegram verification active!");
     }
 
+    /* ============================================================
+       CHANNEL JOINING & VERIFICATION
+       ============================================================ */
     function renderChannels() {
       const container = document.getElementById("channels-container");
       const stepsWrap = document.getElementById("progress-steps");
@@ -1569,13 +1741,12 @@
         `).join("");
     }
 
-    // Internal Telegram navigation only — never uses window.open
     function openTelegramChannel(url) {
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(url);
         showToast("Join the channel in Telegram, then tap Check Membership!");
       } else {
-        enforceTelegramOnlyEnvironment();
+        enforceTelegramOnlyEnvironment(tg);
       }
     }
 
@@ -1585,16 +1756,16 @@
       btn.textContent = "⏳ Verifying via @Joinora_bot...";
 
       try {
-        const res = await apiPost("/api/session/bootstrap");
-        if (!res.ok) {
-          showToast(`❌ ${res.error}`);
+        const res = await apiPost("/api/session/bootstrap", {}, REQUEST_TIMEOUT_MS);
+        if (!res || !res.ok) {
+          showToast(`❌ ${(res && res.error) || "Verification request failed. Tap Check Membership again."}`);
           return;
         }
 
         APP_STATE.user = res.user;
-        APP_STATE.channels = res.membership.channels || [];
-        APP_STATE.missingChannels = res.membership.missingChannels || [];
-        APP_STATE.channelsVerified = !!res.membership.allMandatoryVerified;
+        APP_STATE.channels = (res.membership && res.membership.channels) || APP_STATE.channels;
+        APP_STATE.missingChannels = (res.membership && res.membership.missingChannels) || [];
+        APP_STATE.channelsVerified = Boolean(res.membership && res.membership.allMandatoryVerified);
         renderChannels();
 
         if (APP_STATE.channelsVerified) {
@@ -1615,6 +1786,9 @@
       switchScreen("home");
     }
 
+    /* ============================================================
+       WALLET, SCRATCH, REDEEM & LEADERBOARD UI SYNC
+       ============================================================ */
     function syncUserAndWalletUI() {
       const u = APP_STATE.user;
       if (!u) return;
@@ -1653,7 +1827,7 @@
       const text = encodeURIComponent("Join JOINORA, join all mandatory channels & win ₹2–₹5 Scratch Cards!");
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else enforceTelegramOnlyEnvironment();
+      else enforceTelegramOnlyEnvironment(tg);
     }
 
     function initScratchCanvas() {
@@ -1758,7 +1932,11 @@
 
       const res = await apiPost("/api/scratch/claim", { cardId: card.id });
       if (res.ok) showToast(`🎉 ₹${res.reward} credited to your wallet!`);
-      else showToast(`❌ ${res.error || "Claim failed"}`);
+      else {
+        btn.disabled = false;
+        btn.textContent = `🎉 Claim ₹${card.reward} Reward`;
+        showToast(`❌ ${res.error || "Claim failed"}`);
+      }
     }
 
     function selectUpiAmount(amt, btn) {
@@ -2025,12 +2203,12 @@
       const handle = APP_STATE.supportUsername.replace("@", "");
       const url = `https://t.me/${handle}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else enforceTelegramOnlyEnvironment();
+      else enforceTelegramOnlyEnvironment(tg);
     }
 
     function closeMiniApp() {
       if (tg && tg.close) tg.close();
-      else enforceTelegramOnlyEnvironment();
+      else enforceTelegramOnlyEnvironment(tg);
     }
 
     window.addEventListener("DOMContentLoaded", bootJoinoraApp);
