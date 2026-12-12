@@ -1260,8 +1260,16 @@
       appId: "1:636229575574:web:ee333a523114d4976e33b7"
     };
 
-    // Configure your deployed HTTPS Node.js backend URL (falls back to same-origin if unset)
-    const BACKEND_URL = (window.JOINORA_BACKEND_URL || "").replace(/\/$/, "");
+    // Resolution order: ?api= query param -> window.JOINORA_BACKEND_URL -> localStorage -> Firebase joinora/appSettings/backendUrl -> same-origin
+    const urlApiOverride = new URLSearchParams(window.location.search).get("api");
+    if (urlApiOverride && /^https?:\/\//i.test(urlApiOverride)) {
+      try { localStorage.setItem("JOINORA_BACKEND_URL", urlApiOverride.replace(/\/$/, "")); } catch (_) {}
+    }
+    let BACKEND_URL = (
+      urlApiOverride ||
+      window.JOINORA_BACKEND_URL ||
+      (() => { try { return localStorage.getItem("JOINORA_BACKEND_URL") || ""; } catch (_) { return ""; } })()
+    ).replace(/\/$/, "");
     const REQUEST_TIMEOUT_MS = 8500;
     const MAX_SPLASH_WAIT_MS = 14000;
 
@@ -1332,7 +1340,8 @@
         try {
           data = JSON.parse(text);
         } catch (_) {
-          throw new Error(`Backend returned non-JSON (${res.status}). Check BACKEND_URL deployment path.`);
+          const target = `${BACKEND_URL || window.location.origin}${path}`;
+          throw new Error(`HTTP ${res.status} at ${target} (received HTML instead of JSON). Set Backend API URL in Admin Settings or deploy backend/server.js.`);
         }
         if (!res.ok && data && !data.error) {
           data.error = `HTTP ${res.status}`;
@@ -1479,11 +1488,26 @@
         initDataRaw = tg.initData;
         telegramUser = tg.initDataUnsafe.user;
 
-        // Step 4: Initialize Firebase singleton (non-blocking)
+        // Step 4: Initialize Firebase singleton & resolve live backendUrl if configured in Admin Panel
         setSplashProgress("45%", "Connecting to JOINORA Cloud...");
         db = initFirebaseSingleton();
 
         if (db) {
+          try {
+            const cfgSnap = await withTimeout(
+              db.ref("joinora/appSettings/backendUrl").once("value"),
+              3500,
+              "Firebase backendUrl lookup timeout"
+            );
+            const liveBackend = cfgSnap.val();
+            if (liveBackend && /^https?:\/\//i.test(String(liveBackend).trim())) {
+              BACKEND_URL = String(liveBackend).trim().replace(/\/$/, "");
+              try { localStorage.setItem("JOINORA_BACKEND_URL", BACKEND_URL); } catch (_) {}
+            }
+          } catch (e) {
+            console.warn("[JOINORA] Using default/cached BACKEND_URL:", e.message);
+          }
+
           withTimeout(db.ref("joinora/channels").once("value"), 4500, "Firebase channel read timeout")
             .then(async (chSnap) => {
               if (!chSnap.exists()) {
