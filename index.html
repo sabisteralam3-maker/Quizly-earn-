@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>JOINORA — Join • Refer • Scratch • Redeem</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -15,18 +13,15 @@
       --bg-top: #1035b8;
       --bg-mid: #2c5ef7;
       --bg-light: #e4ecff;
-      --card-glass: rgba(255, 255, 255, 0.90);
-      --card-border: rgba(255, 255, 255, 0.96);
+      --card-glass: rgba(255, 255, 255, 0.91);
+      --card-border: rgba(255, 255, 255, 0.98);
       --primary-blue: #2563eb;
       --deep-blue: #16308c;
       --royal-purple: #6d28d9;
       --vibrant-purple: #8b5cf6;
       --gold-light: #fef08a;
       --gold-mid: #f59e0b;
-      --gold-dark: #d97706;
-      --green-start: #22c55e;
-      --green-end: #15803d;
-      --text-dark: #111827;
+      --text-dark: #0f172a;
       --text-muted: #64748b;
     }
 
@@ -53,8 +48,8 @@
       max-width: 430px;
       min-height: 100vh;
       position: relative;
-      padding-bottom: 92px;
-      background: linear-gradient(180deg, rgba(16, 53, 184, 0.96) 0%, rgba(44, 94, 247, 0.92) 26%, rgba(226, 236, 255, 0.96) 56%, #eef4ff 100%);
+      padding-bottom: 94px;
+      background: linear-gradient(180deg, rgba(16, 53, 184, 0.97) 0%, rgba(44, 94, 247, 0.92) 26%, rgba(226, 236, 255, 0.96) 56%, #eef4ff 100%);
       box-shadow: 0 0 50px rgba(15, 23, 42, 0.35);
       overflow-x: hidden;
     }
@@ -66,8 +61,8 @@
       left: -40px;
       right: -40px;
       height: 320px;
-      background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.28) 0%, transparent 45%),
-                  radial-gradient(circle at 82% 15%, rgba(250, 204, 21, 0.25) 0%, transparent 40%);
+      background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.3) 0%, transparent 45%),
+                  radial-gradient(circle at 82% 15%, rgba(250, 204, 21, 0.28) 0%, transparent 40%);
       pointer-events: none;
       z-index: 0;
     }
@@ -76,22 +71,19 @@
       display: none;
       position: relative;
       z-index: 2;
-      padding: 12px 16px 20px;
+      padding: 12px 16px 22px;
       animation: screenFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     .screen.active { display: block; }
 
     @keyframes screenFade {
       from { opacity: 0; transform: translateY(8px) scale(0.99); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
     @keyframes floatY {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-7px) rotate(2deg); }
     }
-
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 8px 22px rgba(34, 197, 94, 0.45), inset 0 2px 3px rgba(255,255,255,0.65); }
       50% { box-shadow: 0 10px 30px rgba(34, 197, 94, 0.75), inset 0 2px 4px rgba(255,255,255,0.85); }
@@ -100,7 +92,7 @@
     .float-anim { animation: floatY 3.2s ease-in-out infinite; }
     .float-delay { animation: floatY 3.6s ease-in-out 0.6s infinite; }
 
-    /* 3D Liquid Glass Surfaces & Glossy Buttons */
+    /* 3D Liquid Glass Cards & Glossy Buttons */
     .glass-card {
       background: var(--card-glass);
       backdrop-filter: blur(18px);
@@ -120,7 +112,7 @@
 
     .gold-gradient-card {
       background: linear-gradient(145deg, #fef08a 0%, #facc15 38%, #f59e0b 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
       border-radius: 24px;
       box-shadow: 0 14px 30px -6px rgba(245, 158, 11, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.85);
     }
@@ -133,7 +125,7 @@
       font-weight: 800;
       box-shadow: 0 8px 18px -4px rgba(91, 33, 182, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.55);
       cursor: pointer;
-      transition: transform 0.14s ease, filter 0.14s ease;
+      transition: transform 0.14s ease;
     }
     .btn-3d-purple:active { transform: scale(0.96); }
     .btn-3d-purple:disabled { opacity: 0.48; cursor: not-allowed; }
@@ -149,6 +141,7 @@
       transition: transform 0.14s ease;
     }
     .btn-3d-blue:active { transform: scale(0.95); }
+    .btn-3d-blue:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-3d-green {
       background: linear-gradient(180deg, #4ade80 0%, #22c55e 48%, #15803d 100%);
@@ -161,6 +154,7 @@
       transition: transform 0.14s ease;
     }
     .btn-3d-green:active { transform: scale(0.96); }
+    .btn-3d-green:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-3d-gold {
       background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #eab308 100%);
@@ -229,7 +223,7 @@
       justify-content: space-between;
       padding: 36px 24px 44px;
       color: #fff;
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
 
     #splash-screen.fade-out {
@@ -245,7 +239,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: 24px;
+      margin-top: 20px;
     }
 
     .splash-orb {
@@ -319,7 +313,7 @@
     }
 
     .splash-cta-pill {
-      margin-top: 22px;
+      margin-top: 20px;
       padding: 12px 24px;
       border-radius: 22px;
       background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
@@ -331,7 +325,7 @@
     }
 
     .splash-progress-track {
-      width: 82%;
+      width: 84%;
       height: 14px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.45);
@@ -342,33 +336,34 @@
 
     .splash-progress-fill {
       height: 100%;
-      width: 15%;
+      width: 18%;
       border-radius: 999px;
       background: linear-gradient(90deg, #38bdf8 0%, #fde047 60%, #f59e0b 100%);
       transition: width 0.25s ease;
     }
 
-    /* Join All Channels Screen */
+    /* Join Channels Cards (Dedicated JOIN + VERIFY per channel) */
     .channel-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      gap: 8px;
+      padding: 11px 12px;
       margin-bottom: 10px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1.5px solid #ffffff;
       box-shadow: 0 8px 20px -6px rgba(30, 64, 175, 0.16);
     }
 
     .channel-avatar {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 19px;
       color: #fff;
       border: 2px solid #fff;
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
@@ -464,7 +459,6 @@
       position: relative;
       transition: transform 0.15s ease;
     }
-
     .shortcut-tile:active { transform: scale(0.96); }
 
     .tile-icon-3d {
@@ -503,7 +497,7 @@
       flex-shrink: 0;
     }
 
-    /* Scratch Card Canvas */
+    /* Scratch Card Stage */
     .scratch-stage {
       position: relative;
       width: 100%;
@@ -528,35 +522,6 @@
       touch-action: none;
       cursor: crosshair;
       z-index: 3;
-    }
-
-    /* Paytm Merchant QR Example Box */
-    .example-qr-frame {
-      position: relative;
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 10px 8px 8px;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .example-watermark-badge {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-24deg);
-      background: rgba(220, 38, 38, 0.9);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      padding: 3px 14px;
-      border-radius: 6px;
-      border: 1.5px solid #fff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
-      pointer-events: none;
-      z-index: 4;
     }
 
     /* Bottom Navigation Bar */
@@ -599,7 +564,7 @@
       transform: translateY(-2px);
     }
 
-    /* Toast & Modal */
+    /* Toast & Celebration Modal */
     .toast-banner {
       position: fixed;
       top: 14px;
@@ -659,7 +624,7 @@
         Please open JOINORA inside Telegram.
       </h2>
       <p style="font-size:12.5px; color:#dbeafe; font-weight:600; line-height:1.45; margin-bottom:22px;">
-        External web browsers are restricted. Launch the official Mini App inside Telegram to verify channels and claim rewards.
+        External browsers are restricted. Open the official Mini App inside Telegram to verify channels and claim rewards.
       </p>
       <a href="https://t.me/Joinora_bot/app" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:14px 18px; border-radius:18px; background:linear-gradient(180deg, #4ade80 0%, #22c55e 50%, #15803d 100%); color:#ffffff; font-size:15px; font-weight:800; text-decoration:none; border:1.5px solid rgba(255,255,255,0.7); box-shadow:0 10px 24px rgba(21,128,61,0.55), inset 0 2px 3px rgba(255,255,255,0.7);">
         <span>✈️</span>
@@ -676,7 +641,7 @@
     <div class="glass-card" style="padding: 26px 22px; text-align: center; max-width: 330px; width: 100%;" onclick="event.stopPropagation()">
       <div style="font-size: 54px; margin-bottom: 8px;" class="float-anim">🎉</div>
       <h3 id="celeb-title" style="font-size: 20px; font-weight: 800; color: #1e3a8a; margin-bottom: 6px;">All Channels Verified!</h3>
-      <p id="celeb-desc" style="font-size: 13px; color: #475569; font-weight: 600; margin-bottom: 18px;">Welcome to JOINORA! You unlocked Home, Scratch Cards & Rewards.</p>
+      <p id="celeb-desc" style="font-size: 13px; color: #475569; font-weight: 600; margin-bottom: 18px;">Welcome to JOINORA! Home, Scratch & Redeem are now unlocked.</p>
       <button class="btn-3d-green" style="width: 100%; padding: 13px; font-size: 14px;" onclick="closeCelebration()">Continue to Home 🚀</button>
     </div>
   </div>
@@ -721,18 +686,17 @@
         <div id="splash-fill" class="splash-progress-fill"></div>
       </div>
       <div id="splash-label" style="font-size: 12px; font-weight: 700; margin-top: 8px; color: #e0f2fe; text-align: center; max-width: 92%;">Initializing...</div>
-      <div id="splash-error-box" class="hidden" style="margin-top: 12px; width: 92%; background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(252, 165, 165, 0.65); border-radius: 18px; padding: 12px; text-align: center;">
+
+      <!-- Timeout / Backend Connection Error Box with Retry -->
+      <div id="splash-error-box" class="hidden" style="margin-top: 12px; width: 92%; background: rgba(15, 23, 42, 0.78); border: 1.5px solid rgba(252, 165, 165, 0.7); border-radius: 18px; padding: 12px; text-align: center;">
         <div id="splash-error-msg" style="font-size: 11.5px; font-weight: 700; color: #fecaca; margin-bottom: 10px; line-height: 1.4;"></div>
-        <div style="display: flex; gap: 8px; justify-content: center;">
-          <button type="button" class="btn-3d-green" style="padding: 9px 16px; font-size: 12px; flex: 1;" onclick="retryAppStartup()">🔄 Retry Verification</button>
-          <button type="button" class="btn-3d-gold" style="padding: 9px 14px; font-size: 12px;" onclick="fallbackToJoinGate()">Open Channels</button>
-        </div>
+        <button type="button" class="btn-3d-green" style="padding: 10px 20px; font-size: 12.5px; width: 100%;" onclick="runStartupFlow()">🔄 Retry Verification</button>
       </div>
     </div>
   </div>
 
   <!-- ============================================================
-       MAIN APP CONTAINER (TELEGRAM MINI APP ONLY)
+       MAIN APP SHELL
        ============================================================ -->
   <div class="app-shell">
 
@@ -747,47 +711,63 @@
       </button>
     </header>
 
-    <!-- SCREEN 1: JOIN ALL CHANNELS -->
+    <!-- ============================================================
+         PAGE 2: JOIN CHANNELS (DEDICATED JOIN + VERIFY PER CHANNEL)
+         ============================================================ -->
     <section id="screen-join" class="screen active">
-      <div style="text-align: center; color: #fff; margin-bottom: 14px; position: relative;">
-        <div style="display: flex; justify-content: space-between; padding: 0 18px; font-size: 30px; margin-bottom: -8px;">
+      <div style="text-align: center; color: #fff; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 0 18px; font-size: 28px; margin-bottom: -6px;">
           <span class="float-anim">🎁</span>
           <span class="float-delay">🎁</span>
         </div>
-        <h1 style="font-size: 22px; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 10px rgba(15,23,42,0.35);">
-          Join Our<br/>Promotional Channels
+        <h1 style="font-size: 21px; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 10px rgba(15,23,42,0.35);">
+          Join Mandatory Channels
         </h1>
-        <p style="font-size: 12px; color: #dbeafe; font-weight: 600; margin-top: 5px;">
-          Join all mandatory channels to unlock the app & get rewards!
+        <p style="font-size: 11.5px; color: #dbeafe; font-weight: 600; margin-top: 4px;">
+          Tap <b>JOIN</b> on each channel, return here, and tap <b>VERIFY</b>.
         </p>
+      </div>
+
+      <!-- Error Banner for Telegram API Failures -->
+      <div id="join-api-error" class="hidden" style="background: #fee2e2; border: 1.5px solid #fca5a5; border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; font-size: 11.5px; font-weight: 700; color: #991b1b; text-align: center;">
+        <div id="join-api-error-text" style="margin-bottom: 7px;"></div>
+        <button type="button" class="btn-3d-blue" style="padding: 6px 14px; font-size: 11.5px;" onclick="verifyMembershipsWithBackend(false)">🔄 Retry Verification</button>
       </div>
 
       <div id="channels-container"></div>
 
       <div class="glass-card" style="padding: 14px 16px; text-align: center; margin-top: 12px;">
         <div style="font-size: 14px; font-weight: 800; color: #1e293b;">
-          Complete All Channels <span id="join-counter" style="color: #2563eb;">(0/5)</span>
+          Verified Channels <span id="join-counter" style="color: #2563eb;">(0/5)</span>
         </div>
 
         <div class="progress-steps" id="progress-steps">
           <div class="progress-line-active" id="progress-line" style="width: 0%;"></div>
         </div>
 
-        <button id="btn-check-membership" class="btn-3d-green" style="width: 100%; padding: 13px 16px; font-size: 14.5px; animation: pulseGlow 2.4s infinite;" onclick="verifyAllChannels()">
-          🛡️ Check Membership
+        <button id="btn-verify-all" class="btn-3d-green" style="width: 100%; padding: 13px 16px; font-size: 14.5px; animation: pulseGlow 2.4s infinite;" onclick="verifyMembershipsWithBackend(true)">
+          🛡️ VERIFY ALL & UNLOCK HOME
         </button>
       </div>
     </section>
 
-    <!-- SCREEN 2: HOME DASHBOARD -->
+    <!-- ============================================================
+         PAGE 3: HOME DASHBOARD
+         ============================================================ -->
     <section id="screen-home" class="screen">
+      <!-- Announcement Strip -->
+      <div id="home-announcement" style="background: rgba(15, 23, 42, 0.38); border: 1px solid rgba(255,255,255,0.28); border-radius: 14px; padding: 7px 12px; margin-bottom: 10px; color: #fef08a; font-size: 11.5px; font-weight: 700; text-align: center;">
+        Join all mandatory channels, invite friends & scratch to win ₹2–₹5!
+      </div>
+
+      <!-- Wallet Balance Strip -->
       <div class="glass-card wallet-strip">
         <div style="display: flex; align-items: center; gap: 11px;">
           <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #fde047, #f59e0b); display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 6px 14px rgba(245,158,11,0.35);">
             👛
           </div>
           <div>
-            <div style="font-size: 11.5px; font-weight: 700; color: #64748b;">My Balance</div>
+            <div style="font-size: 11.5px; font-weight: 700; color: #64748b;">Wallet Balance</div>
             <div style="font-size: 20px; font-weight: 800; color: #0f172a;">₹ <span id="home-balance-val">0.00</span></div>
           </div>
         </div>
@@ -796,11 +776,28 @@
         </button>
       </div>
 
+      <!-- Real Stats Mini Row -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
+        <div class="glass-card" style="padding: 9px 6px; text-align: center;">
+          <div style="font-size: 10px; font-weight: 700; color: #64748b;">Total Earned</div>
+          <div style="font-size: 14px; font-weight: 800; color: #16a34a;">₹<span id="home-total-earned">0</span></div>
+        </div>
+        <div class="glass-card" style="padding: 9px 6px; text-align: center;">
+          <div style="font-size: 10px; font-weight: 700; color: #64748b;">Referrals</div>
+          <div id="home-ref-count" style="font-size: 14px; font-weight: 800; color: #2563eb;">0</div>
+        </div>
+        <div class="glass-card" style="padding: 9px 6px; text-align: center;">
+          <div style="font-size: 10px; font-weight: 700; color: #64748b;">Scratch Cards</div>
+          <div id="home-card-count" style="font-size: 14px; font-weight: 800; color: #d97706;">0</div>
+        </div>
+      </div>
+
+      <!-- Refer & Earn Hero Card -->
       <div class="royal-gradient-card hero-refer-banner">
         <div style="max-width: 66%; z-index: 2;">
           <div style="font-size: 19px; font-weight: 800; line-height: 1.15;">Refer & Earn</div>
           <div style="font-size: 12px; color: #e0e7ff; font-weight: 600; margin: 5px 0 11px;">
-            Get Scratch Card for Every Referral!
+            Get 1 Scratch Card (₹2–₹5) for Every Referral!
           </div>
           <button class="btn-3d-gold" style="padding: 8px 16px; font-size: 12.5px;" onclick="switchScreen('refer')">
             Refer Now →
@@ -812,6 +809,7 @@
         </div>
       </div>
 
+      <!-- 4 Shortcut Cards -->
       <div class="shortcut-grid">
         <div class="glass-card shortcut-tile" onclick="switchScreen('refer')">
           <div class="tile-icon-3d" style="background: linear-gradient(135deg, #ddd6fe, #a78bfa);">👥</div>
@@ -821,20 +819,21 @@
         <div class="glass-card shortcut-tile" onclick="switchScreen('scratch')">
           <span id="home-scratch-badge" style="display:none; position: absolute; top: 9px; right: 10px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;">0</span>
           <div class="tile-icon-3d" style="background: linear-gradient(135deg, #fef08a, #f59e0b);">🎫</div>
-          <div style="font-size: 13px; font-weight: 800; color: #1e293b;">Scratch Card</div>
+          <div style="font-size: 13px; font-weight: 800; color: #1e293b;">Scratch & Win</div>
         </div>
 
         <div class="glass-card shortcut-tile" onclick="switchScreen('redeem')">
           <div class="tile-icon-3d" style="background: linear-gradient(135deg, #fbcfe8, #f43f5e);">🎁</div>
-          <div style="font-size: 13px; font-weight: 800; color: #1e293b;">Redeem</div>
+          <div style="font-size: 13px; font-weight: 800; color: #1e293b;">Wallet & Redeem</div>
         </div>
 
-        <div class="glass-card shortcut-tile" onclick="switchScreen('history')">
-          <div class="tile-icon-3d" style="background: linear-gradient(135deg, #bbf7d0, #22c55e);">🕒</div>
-          <div style="font-size: 13px; font-weight: 800; color: #1e293b;">History</div>
+        <div class="glass-card shortcut-tile" onclick="switchScreen('leaderboard')">
+          <div class="tile-icon-3d" style="background: linear-gradient(135deg, #bbf7d0, #22c55e);">🏆</div>
+          <div style="font-size: 13px; font-weight: 800; color: #1e293b;">Leaderboard</div>
         </div>
       </div>
 
+      <!-- Top Earners Leaderboard Preview -->
       <div class="glass-card" style="padding: 14px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
           <div style="font-size: 14.5px; font-weight: 800; color: #0f172a;">🔥 Top Earners</div>
@@ -846,12 +845,14 @@
       </div>
     </section>
 
-    <!-- SCREEN 3: REFER & EARN -->
+    <!-- ============================================================
+         PAGE 4: REFER & EARN
+         ============================================================ -->
     <section id="screen-refer" class="screen">
       <div style="text-align: center; color: #fff; margin-bottom: 12px;">
         <h2 style="font-size: 20px; font-weight: 800; line-height: 1.2;">Invite Your Friends<br/>& Earn Rewards!</h2>
         <p style="font-size: 12px; color: #dbeafe; font-weight: 600; margin-top: 4px;">
-          Your friend must join all channels and open the Mini App Home.
+          Your friend must join all active mandatory channels and verify membership.
         </p>
         <div style="position: relative; display: inline-block; margin-top: 10px;">
           <div style="font-size: 68px;" class="float-anim">🎁</div>
@@ -880,13 +881,13 @@
         <div style="font-size: 36px;">🎁</div>
         <div>
           <div style="font-size: 14px; font-weight: 800; color: #0f172a;">Rewards</div>
-          <div style="font-size: 12.5px; font-weight: 700; color: #475569;">1 Successful Referral = 1 Scratch Card (₹2–₹5)</div>
+          <div style="font-size: 12.5px; font-weight: 700; color: #475569;">1 Valid Referral = 1 Scratch Card (₹2–₹5)</div>
         </div>
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
         <div class="glass-card" style="padding: 11px 8px; text-align: center;">
-          <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">Successful</div>
+          <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">Verified</div>
           <div id="ref-stat-success" style="font-size: 18px; font-weight: 800; color: #16a34a; margin-top: 2px;">0</div>
         </div>
         <div class="glass-card" style="padding: 11px 8px; text-align: center;">
@@ -894,7 +895,7 @@
           <div id="ref-stat-pending" style="font-size: 18px; font-weight: 800; color: #d97706; margin-top: 2px;">0</div>
         </div>
         <div class="glass-card" style="padding: 11px 8px; text-align: center;">
-          <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">Total Cards</div>
+          <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">Scratch Cards</div>
           <div id="ref-stat-cards" style="font-size: 18px; font-weight: 800; color: #2563eb; margin-top: 2px;">0</div>
         </div>
       </div>
@@ -905,7 +906,9 @@
       </div>
     </section>
 
-    <!-- SCREEN 4: SCRATCH CARD -->
+    <!-- ============================================================
+         PAGE 5: SCRATCH & WIN
+         ============================================================ -->
     <section id="screen-scratch" class="screen">
       <div class="gold-gradient-card" style="padding: 16px; text-align: center; margin-bottom: 13px;">
         <div style="font-size: 15px; font-weight: 800; color: #451a03;">Scratch & Win</div>
@@ -921,7 +924,7 @@
         </div>
 
         <div id="scratch-hint" style="font-size: 12px; font-weight: 800; color: #78350f;">
-          👆 Rub your finger across the silver foil to reveal!
+          👆 Rub across the silver foil to reveal your reward!
         </div>
       </div>
 
@@ -931,20 +934,22 @@
 
       <div class="glass-card" style="padding: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span style="font-size: 14px; font-weight: 800; color: #0f172a;">Your Scratch Cards & History</span>
+          <span style="font-size: 14px; font-weight: 800; color: #0f172a;">Your Scratch Cards</span>
           <span id="unclaimed-pill" style="font-size: 11px; font-weight: 800; color: #2563eb;">0 Unclaimed</span>
         </div>
         <div id="scratch-history-list"></div>
       </div>
     </section>
 
-    <!-- SCREEN 5: MY WALLET -->
+    <!-- ============================================================
+         PAGE 6: WALLET
+         ============================================================ -->
     <section id="screen-wallet" class="screen">
       <div class="royal-gradient-card" style="padding: 18px; position: relative; overflow: hidden; margin-bottom: 13px;">
         <div style="font-size: 12.5px; font-weight: 700; color: #dbeafe;">Total Balance</div>
         <div style="font-size: 32px; font-weight: 900; margin: 3px 0 12px;">₹ <span id="wallet-balance-val">0.00</span></div>
-        <button class="btn-3d-purple" style="padding: 9px 18px; font-size: 12.5px;" onclick="switchScreen('history')">
-          Withdraw History ›
+        <button class="btn-3d-purple" style="padding: 9px 18px; font-size: 12.5px;" onclick="switchScreen('redeem')">
+          Redeem Now ›
         </button>
         <div style="position: absolute; right: 16px; top: 22px; font-size: 56px;" class="float-anim">🪙</div>
       </div>
@@ -969,213 +974,93 @@
       </div>
 
       <div class="glass-card" style="padding: 14px; margin-bottom: 13px;">
-        <div style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 9px;">Recent Transactions</div>
+        <div style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 9px;">Transaction History</div>
         <div id="wallet-transactions-list"></div>
-      </div>
-
-      <div class="royal-gradient-card" style="padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;" onclick="switchScreen('refer')">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 26px;">👑</span>
-          <div>
-            <div style="font-size: 13.5px; font-weight: 800;">Keep Earning!</div>
-            <div style="font-size: 11.5px; color: #fde047; font-weight: 700;">Invite More Friends</div>
-          </div>
-        </div>
-        <div style="width: 30px; height: 30px; border-radius: 50%; background: #facc15; color: #422006; display: flex; align-items: center; justify-content: center; font-weight: 900;">→</div>
       </div>
     </section>
 
-    <!-- SCREEN 6: REDEEM OPTIONS -->
+    <!-- ============================================================
+         PAGE 7: REDEEM (UPI MERCHANT QR + GOOGLE PLAY CODES)
+         ============================================================ -->
     <section id="screen-redeem" class="screen">
-      <div class="glass-card" style="padding: 16px 14px; text-align: center; margin-bottom: 13px;">
-        <div style="background: linear-gradient(90deg, #3b82f6, #6366f1); color: #fff; font-size: 15px; font-weight: 800; padding: 10px; border-radius: 16px; margin-bottom: 14px;">
+      <div class="glass-card" style="padding: 14px; text-align: center; margin-bottom: 12px;">
+        <div style="background: linear-gradient(90deg, #3b82f6, #6366f1); color: #fff; font-size: 14.5px; font-weight: 800; padding: 9px; border-radius: 15px; margin-bottom: 12px;">
           Choose Your Redeem Option
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <div class="glass-card" style="padding: 14px 10px; border: 1.5px solid #dbeafe; display: flex; flex-direction: column; align-items: center; justify-content: space-between;">
-            <div>
-              <div style="font-size: 22px; font-weight: 900; color: #1e3a8a; margin-bottom: 6px;">UPI<span style="color: #16a34a;">✔</span></div>
-              <div style="font-size: 14px; font-weight: 800; color: #0f172a;">UPI Cash</div>
-              <div style="font-size: 11px; font-weight: 600; color: #64748b; margin: 4px 0 10px;">Get Cash via Paytm Merchant QR</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+          <button type="button" id="tab-redeem-upi" class="btn-3d-blue" style="padding: 11px 8px; font-size: 13px; border-radius: 16px;" onclick="switchRedeemTab('UPI')">
+            💳 UPI Cash
+          </button>
+          <button type="button" id="tab-redeem-gplay" style="padding: 11px 8px; font-size: 13px; border-radius: 16px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="switchRedeemTab('GPLAY')">
+            ▶️ Google Play
+          </button>
+        </div>
+
+        <!-- PANEL A: UPI MERCHANT QR REDEEM (NO PERSONAL UPI ID INPUT) -->
+        <div id="redeem-panel-upi" style="text-align: left;">
+          <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 12px; text-align: center; margin-bottom: 12px;">
+            <div style="font-size: 11.5px; font-weight: 800; color: #0284c7; margin-bottom: 6px;">Official Admin Merchant QR</div>
+            <div id="admin-merchant-qr-box">
+              <div style="padding: 16px; font-size: 11.5px; font-weight: 700; color: #64748b;">
+                Merchant QR will appear here once uploaded by Admin.
+              </div>
             </div>
-            <button class="btn-3d-blue" style="width: 100%; padding: 8px; font-size: 12.5px;" onclick="switchScreen('upi')">Select</button>
           </div>
 
-          <div class="glass-card" style="padding: 14px 10px; border: 1.5px solid #dcfce7; display: flex; flex-direction: column; align-items: center; justify-content: space-between;">
-            <div>
-              <div style="font-size: 26px; margin-bottom: 4px;">▶️</div>
-              <div style="font-size: 14px; font-weight: 800; color: #0f172a;">Google Play<br/>Redeem Code</div>
-              <div style="font-size: 11px; font-weight: 600; color: #64748b; margin: 4px 0 10px;">Get Redeem Code</div>
-            </div>
-            <button class="btn-3d-blue" style="width: 100%; padding: 8px; font-size: 12.5px;" onclick="switchScreen('gplay')">Select</button>
+          <div style="font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 6px;">Select Redemption Amount (Min ₹<span class="min-redeem-lbl">10</span>)</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
+            <button type="button" class="amt-pill btn-3d-blue" style="padding: 8px; font-size: 13px;" onclick="selectRedeemAmount(10, this)">₹10</button>
+            <button type="button" class="amt-pill" style="padding: 8px; font-size: 13px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="selectRedeemAmount(25, this)">₹25</button>
+            <button type="button" class="amt-pill" style="padding: 8px; font-size: 13px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="selectRedeemAmount(50, this)">₹50</button>
+          </div>
+
+          <button type="button" class="btn-3d-purple" style="width: 100%; padding: 13px; font-size: 14px;" onclick="submitRedeemRequest('UPI')">
+            Request UPI Cash (₹<span class="selected-amt-lbl">10</span>)
+          </button>
+        </div>
+
+        <!-- PANEL B: GOOGLE PLAY REDEEM CODE -->
+        <div id="redeem-panel-gplay" class="hidden" style="text-align: center;">
+          <div style="font-size: 40px; margin-bottom: 4px;">▶️</div>
+          <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Google Play Redeem Code</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
+            <button type="button" class="amt-pill-gp btn-3d-blue" style="padding: 8px; font-size: 13px;" onclick="selectRedeemAmount(10, this)">₹10</button>
+            <button type="button" class="amt-pill-gp" style="padding: 8px; font-size: 13px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="selectRedeemAmount(30, this)">₹30</button>
+            <button type="button" class="amt-pill-gp" style="padding: 8px; font-size: 13px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="selectRedeemAmount(50, this)">₹50</button>
+          </div>
+          <button type="button" class="btn-3d-purple" style="width: 100%; padding: 13px; font-size: 14px;" onclick="submitRedeemRequest('GPLAY')">
+            Request Google Play Code (₹<span class="selected-amt-lbl">10</span>)
+          </button>
+          <div style="margin-top: 9px; font-size: 11px; font-weight: 700; color: #166534; background: #dcfce7; padding: 8px; border-radius: 12px;">
+            🛡️ Genuine code assigned by Admin appears below with a COPY CODE button.
           </div>
         </div>
       </div>
 
-      <div class="glass-card" style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <span style="font-size: 34px;">🪙</span>
-          <div>
-            <div style="font-size: 12px; font-weight: 700; color: #64748b;">Minimum Withdrawal</div>
-            <div style="font-size: 22px; font-weight: 900; color: #0f172a;">₹ <span id="dynamic-min-redeem">10</span></div>
-          </div>
-        </div>
-        <div style="text-align: right;">
-          <div style="font-size: 11px; font-weight: 700; color: #64748b;">Max Limit</div>
-          <div style="font-size: 15px; font-weight: 800; color: #2563eb;">₹ <span id="dynamic-max-redeem">1,000</span></div>
-        </div>
-      </div>
-
-      <button class="btn-3d-purple" style="width: 100%; padding: 13px; font-size: 14px;" onclick="switchScreen('history')">
-        View Redeem History
-      </button>
-    </section>
-
-    <!-- SCREEN 7: UPI REDEEM (PAYTM MERCHANT QR UPLOAD ONLY) -->
-    <section id="screen-upi" class="screen">
-      <div class="glass-card" style="padding: 16px 14px;">
-        <h2 style="text-align: center; font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 12px;">
-          Paytm Merchant QR Upload Only
-        </h2>
-
-        <div style="display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; align-items: center; margin-bottom: 14px;">
-          <div class="example-qr-frame">
-            <div class="example-watermark-badge">EXAMPLE</div>
-            <div style="font-size: 9px; font-weight: 800; color: #0284c7; margin-bottom: 4px;">Paytm Accepted Here</div>
-            <svg width="86" height="86" viewBox="0 0 100 100" style="margin: 0 auto; display: block; opacity: 0.85;">
-              <rect x="5" y="5" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
-              <rect x="13" y="13" width="12" height="12" fill="#0f172a"/>
-              <rect x="67" y="5" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
-              <rect x="75" y="13" width="12" height="12" fill="#0f172a"/>
-              <rect x="5" y="67" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
-              <rect x="13" y="75" width="12" height="12" fill="#0f172a"/>
-              <rect x="42" y="10" width="8" height="8" fill="#0f172a"/>
-              <rect x="52" y="22" width="8" height="8" fill="#0f172a"/>
-              <rect x="42" y="42" width="16" height="16" fill="#0284c7"/>
-              <rect x="12" y="45" width="12" height="8" fill="#0f172a"/>
-              <rect x="70" y="45" width="18" height="8" fill="#0f172a"/>
-              <rect x="45" y="70" width="10" height="18" fill="#0f172a"/>
-              <rect x="68" y="68" width="22" height="22" fill="#0f172a"/>
-            </svg>
-            <div style="font-size: 11px; font-weight: 900; color: #0f172a; margin-top: 4px;">paytm</div>
-          </div>
-
-          <div style="font-size: 11.5px; font-weight: 700; color: #1e293b; display: flex; flex-direction: column; gap: 9px;">
-            <div style="display: flex; align-items: flex-start; gap: 6px;">
-              <span style="color: #16a34a; font-weight: 900;">✔</span>
-              <span>Upload Your Paytm Merchant QR</span>
-            </div>
-            <div style="display: flex; align-items: flex-start; gap: 6px;">
-              <span style="color: #16a34a; font-weight: 900;">✔</span>
-              <span>Only Merchant QR Accepted</span>
-            </div>
-            <div style="display: flex; align-items: flex-start; gap: 6px;">
-              <span style="color: #dc2626; font-weight: 900;">✖</span>
-              <span>No Personal QR or UPI ID</span>
-            </div>
-          </div>
-        </div>
-
-        <div style="margin-bottom: 12px;">
-          <div style="font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 6px;">Select Withdrawal Amount</div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-            <button type="button" class="upi-amt-pill btn-3d-blue" style="padding: 8px; font-size: 13px;" onclick="selectUpiAmount(10, this)">₹10</button>
-            <button type="button" class="upi-amt-pill" style="padding: 8px; font-size: 13px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="selectUpiAmount(25, this)">₹25</button>
-            <button type="button" class="upi-amt-pill" style="padding: 8px; font-size: 13px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="selectUpiAmount(50, this)">₹50</button>
-          </div>
-        </div>
-
-        <input type="file" id="qr-file-input" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleQrUpload(event)" />
-        <button type="button" class="btn-3d-blue" style="width: 100%; padding: 12px; font-size: 14px; border-radius: 16px; margin-bottom: 10px;" onclick="document.getElementById('qr-file-input').click()">
-          ⬆️ Upload QR Image
-        </button>
-
-        <div id="qr-preview-box" class="hidden" style="background: #f8fafc; border: 1.5px dashed #3b82f6; border-radius: 16px; padding: 10px; text-align: center; margin-bottom: 10px;">
-          <div style="font-size: 11px; font-weight: 800; color: #2563eb; margin-bottom: 6px;">Uploaded Paytm Merchant QR Preview</div>
-          <img id="qr-preview-img" src="" alt="Merchant QR Preview" style="max-height: 150px; border-radius: 12px; margin: 0 auto; display: block;" />
-        </div>
-
-        <button type="button" class="btn-3d-purple" style="width: 100%; padding: 13px; font-size: 14px; margin-bottom: 10px;" onclick="submitUpiRedeem()">
-          Submit Redemption Request (₹<span id="upi-selected-label">10</span>)
-        </button>
-
-        <p style="text-align: center; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 10px;">
-          Your QR will be verified by our team before payout.
-        </p>
-
-        <div style="background: #fee2e2; border: 1px solid #fecaca; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 9px; font-size: 11.5px; font-weight: 700; color: #991b1b;">
-          <span style="font-size: 16px;">ℹ️</span>
-          <span>After Admin approval, your Paytm Merchant QR payout will be processed.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 8: GOOGLE PLAY REDEEM -->
-    <section id="screen-gplay" class="screen">
-      <div class="glass-card" style="padding: 18px 14px; text-align: center; margin-bottom: 13px;">
-        <div style="position: relative; display: inline-block; margin-bottom: 6px;">
-          <span style="font-size: 48px;">▶️</span>
-          <span style="position: absolute; top: -4px; right: -22px; font-size: 26px;">🎁</span>
-        </div>
-        <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.2;">Google Play<br/>Redeem Code</h2>
-        <div style="font-size: 12.5px; font-weight: 700; color: #64748b; margin: 8px 0 11px;">Select Amount</div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-          <div id="gp-card-10" onclick="selectGplayDenom(10)" style="padding: 11px 8px; border-radius: 16px; border: 2px solid #2563eb; background: #eff6ff; cursor: pointer;">
-            <div style="font-size: 16px; font-weight: 900; color: #1e3a8a;">₹10</div>
-            <div style="font-size: 11px; font-weight: 700; color: #475569;">1000 Coins</div>
-          </div>
-          <div id="gp-card-50" onclick="selectGplayDenom(50)" style="padding: 11px 8px; border-radius: 16px; border: 1.5px solid #cbd5e1; background: #ffffff; cursor: pointer;">
-            <div style="font-size: 16px; font-weight: 900; color: #0f172a;">₹50</div>
-            <div style="font-size: 11px; font-weight: 700; color: #475569;">5000 Coins</div>
-          </div>
-        </div>
-
-        <button class="btn-3d-purple" style="width: 100%; padding: 13px; font-size: 14.5px; margin-bottom: 11px;" onclick="submitGplayRedeem()">
-          Request Redeem (₹<span id="gp-selected-label">10</span>)
-        </button>
-
-        <div style="background: #dcfce7; border: 1px solid #bbf7d0; border-radius: 13px; padding: 9px 11px; font-size: 11.5px; font-weight: 700; color: #166534;">
-          🛡️ Genuine code delivered by Admin with a one-tap COPY button & Telegram notification.
-        </div>
-      </div>
-
+      <!-- Redemption History & Delivered Codes -->
       <div class="glass-card" style="padding: 14px;">
-        <div style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 9px;">Your Google Play Requests</div>
-        <div id="gplay-orders-list"></div>
+        <div style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 9px;">Redemption History & Codes</div>
+        <div id="redeem-history-container"></div>
       </div>
     </section>
 
-    <!-- SCREEN 9: REDEEM HISTORY -->
-    <section id="screen-history" class="screen">
-      <div class="glass-card" style="padding: 12px; margin-bottom: 12px;">
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-          <button id="filter-all" class="btn-3d-purple" style="padding: 9px; font-size: 12.5px; border-radius: 999px;" onclick="filterRedeemHistory('ALL')">All</button>
-          <button id="filter-upi" style="padding: 9px; font-size: 12.5px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="filterRedeemHistory('UPI')">UPI</button>
-          <button id="filter-gplay" style="padding: 9px; font-size: 12.5px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="filterRedeemHistory('GPLAY')">Google Play</button>
-        </div>
-      </div>
-
-      <div id="redeem-history-container"></div>
-    </section>
-
-    <!-- SCREEN 10: REAL-TIME RANK LEADERBOARD -->
+    <!-- ============================================================
+         PAGE 8: LEADERBOARD
+         ============================================================ -->
     <section id="screen-leaderboard" class="screen">
-      <div class="glass-card" style="padding: 14px; margin-bottom: 12px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span style="font-size: 16px; font-weight: 800; color: #0f172a;">🏆 Real-Time Rankings</span>
+      <div class="glass-card" style="padding: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span style="font-size: 16px; font-weight: 800; color: #0f172a;">🏆 Top Earners Leaderboard</span>
           <span id="user-rank-pill" style="font-size: 11px; font-weight: 800; background: #dbeafe; color: #1d4ed8; padding: 3px 9px; border-radius: 999px;">Your Rank: —</span>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
-          <button id="lb-tab-weekly" class="btn-3d-blue" style="padding: 8px; font-size: 12px;" onclick="switchLeaderboardPeriod('weekly')">Weekly Top</button>
-          <button id="lb-tab-monthly" style="padding: 8px; font-size: 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;" onclick="switchLeaderboardPeriod('monthly')">All-Time Legends</button>
         </div>
         <div id="full-leaderboard-list"></div>
       </div>
     </section>
 
-    <!-- SCREEN 11: PROFILE & SETTINGS -->
+    <!-- ============================================================
+         PAGE 9: PROFILE
+         ============================================================ -->
     <section id="screen-profile" class="screen">
       <div class="glass-card" style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -1200,18 +1085,18 @@
           <span style="color: #64748b; font-weight: 800;">›</span>
         </div>
         <div onclick="switchScreen('wallet')" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 2px; border-bottom: 1px solid #e2e8f0; cursor: pointer;">
-          <span style="font-size: 13.5px; font-weight: 700; color: #1e293b;">💳 My Transactions</span>
+          <span style="font-size: 13.5px; font-weight: 700; color: #1e293b;">💳 Wallet & Transactions</span>
           <span style="color: #64748b; font-weight: 800;">›</span>
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 13px 2px; border-bottom: 1px solid #e2e8f0;">
-          <span style="font-size: 13.5px; font-weight: 700; color: #1e293b;">🔔 Notifications</span>
-          <input type="checkbox" checked onchange="showToast(this.checked ? 'Notifications Enabled' : 'Notifications Muted')" style="width: 18px; height: 18px; accent-color: #2563eb;" />
+        <div onclick="verifyMembershipsWithBackend(false)" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 2px; border-bottom: 1px solid #e2e8f0; cursor: pointer;">
+          <span style="font-size: 13.5px; font-weight: 700; color: #1e293b;">🛡️ Re-Check Channel Membership</span>
+          <span style="color: #2563eb; font-weight: 800;">Verify ›</span>
         </div>
         <div onclick="openSupportChat()" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 2px; border-bottom: 1px solid #e2e8f0; cursor: pointer;">
           <span style="font-size: 13.5px; font-weight: 700; color: #1e293b;">🎧 Support (<span id="dynamic-support-user">@JoinoraSupport</span>)</span>
           <span style="color: #64748b; font-weight: 800;">›</span>
         </div>
-        <div onclick="showToast('JOINORA • Join • Refer • Scratch • Redeem')" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 2px; cursor: pointer;">
+        <div onclick="showToast('JOINORA v2.0 • Join • Refer • Scratch • Redeem')" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 2px; cursor: pointer;">
           <span style="font-size: 13.5px; font-weight: 700; color: #1e293b;">ℹ️ About JOINORA</span>
           <span style="color: #64748b; font-weight: 800;">›</span>
         </div>
@@ -1245,133 +1130,97 @@
   </div>
 
   <script>
-    /* ============================================================
-       JOINORA TELEGRAM-ONLY MINI APP — RESILIENT STARTUP & SYNC
-       Prevents splash freeze via AbortController timeouts, safe
-       Telegram SDK polling, non-blocking Firebase reads, & retry UI
-       ============================================================ */
-    const firebaseConfig = {
-      apiKey: "AIzaSyCvEyDWAVdCoHokIQaNwSTTwZb8pOBTSQs",
-      authDomain: "quiz-loot.firebaseapp.com",
-      databaseURL: "https://quiz-loot-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "quiz-loot",
-      storageBucket: "quiz-loot.firebasestorage.app",
-      messagingSenderId: "636229575574",
-      appId: "1:636229575574:web:ee333a523114d4976e33b7"
-    };
-
-    // Resolution order: ?api= query param -> window.JOINORA_BACKEND_URL -> localStorage -> Firebase joinora/appSettings/backendUrl -> same-origin
-    const urlApiOverride = new URLSearchParams(window.location.search).get("api");
-    if (urlApiOverride && /^https?:\/\//i.test(urlApiOverride)) {
-      try { localStorage.setItem("JOINORA_BACKEND_URL", urlApiOverride.replace(/\/$/, "")); } catch (_) {}
+    /* ============================================================================
+       JOINORA USER MINI APP — ZERO-DUMMY PRODUCTION ARCHITECTURE
+       - Enforces Telegram WebApp environment (blocks Chrome/external browsers)
+       - Never marks channels joined on click; verifies via Telegram Bot getChatMember
+       - Supports chat_join_request Pending status & re-verification
+       - Direct Mini App referral link: https://t.me/Joinora_bot/app?startapp=ref_USERID
+       ============================================================================ */
+    const urlBackendParam = new URLSearchParams(window.location.search).get("api");
+    if (urlBackendParam && /^https?:\/\//i.test(urlBackendParam)) {
+      try { localStorage.setItem("JOINORA_API_BASE", urlBackendParam.replace(/\/$/, "")); } catch (_) {}
     }
-    let BACKEND_URL = (
-      urlApiOverride ||
+    const API_BASE = (
+      urlBackendParam ||
       window.JOINORA_BACKEND_URL ||
-      (() => { try { return localStorage.getItem("JOINORA_BACKEND_URL") || ""; } catch (_) { return ""; } })()
+      (() => { try { return localStorage.getItem("JOINORA_API_BASE") || ""; } catch (_) { return ""; } })()
     ).replace(/\/$/, "");
-    const REQUEST_TIMEOUT_MS = 8500;
-    const MAX_SPLASH_WAIT_MS = 14000;
 
-    let db = null;
+    const REQUEST_TIMEOUT_MS = 9000;
+    const SPLASH_WATCHDOG_MS = 14000;
+
     let tg = null;
     let initDataRaw = "";
-    let telegramUser = null;
-    let listenersAttached = false;
-    let splashWatchdogTimer = null;
+    let tgUser = null;
+    let watchdogTimer = null;
 
-    const DEFAULT_CHANNELS = [
-      { id: "ch1", name: "Joinora VIP Loot", username: "@JoinoraVIP", chatId: "-1002389104412", url: "https://t.me/+-RdwIBon04cyYjVl", icon: "✈️", gradient: "linear-gradient(135deg, #38bdf8, #2563eb)", mandatory: true, active: true, order: 1 },
-      { id: "ch2", name: "Tech By Raaj", username: "@Techbyraaj_143", chatId: "@Techbyraaj_143", url: "https://t.me/Techbyraaj_143", icon: "👑", gradient: "linear-gradient(135deg, #6366f1, #4338ca)", mandatory: true, active: true, order: 2 },
-      { id: "ch3", name: "Tricky Sofiya", username: "@trickysofiya", chatId: "@trickysofiya", url: "https://t.me/trickysofiya", icon: "⭐", gradient: "linear-gradient(135deg, #3b82f6, #1d4ed8)", mandatory: true, active: true, order: 3 },
-      { id: "ch4", name: "Rajesh Yadav Official", username: "@Rajeshyadav_076", chatId: "@Rajeshyadav_076", url: "https://t.me/Rajeshyadav_076", icon: "🚀", gradient: "linear-gradient(135deg, #0ea5e9, #0369a1)", mandatory: true, active: true, order: 4 },
-      { id: "ch5", name: "Subham Loots", username: "@Subham_Loots", chatId: "@Subham_Loots", url: "https://t.me/Subham_Loots", icon: "🏆", gradient: "linear-gradient(135deg, #8b5cf6, #5b21b6)", mandatory: true, active: true, order: 5 }
-    ];
-
-    const APP_STATE = {
-      channelsVerified: false,
+    const STATE = {
+      verified: false,
       currentScreen: "join",
       user: null,
       channels: [],
-      missingChannels: [],
       scratchCards: [],
       activeScratchId: null,
       scratchRevealed: false,
       referrals: [],
       transactions: [],
-      redeemOrders: [],
-      allUsersForRank: [],
-      minRedeem: 10,
-      maxRedeem: 1000,
-      supportUsername: "@JoinoraSupport",
-      selectedUpiAmount: 10,
-      uploadedQrPreview: null,
-      selectedGplayDenom: 10,
-      historyFilter: "ALL",
-      leaderboardPeriod: "weekly"
+      redeemHistory: [],
+      leaderboard: [],
+      economy: { minRedeem: 10, maxRedeem: 1000, scratchMin: 2, scratchMax: 5 },
+      publicConfig: { supportUsername: "@JoinoraSupport", announcement: "", merchantQrImage: "" },
+      selectedAmount: 10
     };
 
-    /* ============================================================
-       TIMEOUT & PROMISE HELPERS (NEVER HANGS INDEFINITELY)
-       ============================================================ */
-    function withTimeout(promise, ms, label = "Operation timed out") {
-      let timerId;
-      const timeoutPromise = new Promise((_, reject) => {
-        timerId = setTimeout(() => reject(new Error(label)), ms);
-      });
-      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
-    }
-
-    async function apiPost(path, body = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+    /* ============================================================================
+       HTTP CLIENT WITH TIMEOUT & JSON VALIDATION
+       ============================================================================ */
+    async function backendRequest(endpoint, method = "POST", body = null) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
       try {
-        const res = await fetch(`${BACKEND_URL}${path}`, {
-          method: "POST",
+        const opts = {
+          method,
           headers: {
             "Content-Type": "application/json",
             "x-telegram-init-data": initDataRaw
           },
-          body: JSON.stringify(body),
           signal: controller.signal
-        });
-        const text = await res.text();
+        };
+        if (body !== null) opts.body = JSON.stringify(body);
+        const res = await fetch(`${API_BASE}${endpoint}`, opts);
+        const rawText = await res.text();
         let data;
         try {
-          data = JSON.parse(text);
+          data = JSON.parse(rawText);
         } catch (_) {
-          const target = `${BACKEND_URL || window.location.origin}${path}`;
-          throw new Error(`HTTP ${res.status} at ${target} (received HTML instead of JSON). Set Backend API URL in Admin Settings or deploy backend/server.js.`);
-        }
-        if (!res.ok && data && !data.error) {
-          data.error = `HTTP ${res.status}`;
+          const fullUrl = `${API_BASE || window.location.origin}${endpoint}`;
+          throw new Error(`HTTP ${res.status} at ${fullUrl} (non-JSON response). Configure your backend URL.`);
         }
         return data;
       } catch (err) {
         if (err.name === "AbortError") {
-          return { ok: false, error: `Server request timed out after ${Math.round(timeoutMs / 1000)}s. Tap Retry.` };
+          return { ok: false, error: "Request timed out. Please tap Retry." };
         }
-        return { ok: false, error: err.message || "Network connection error" };
+        return { ok: false, error: err.message || "Network connection failed" };
       } finally {
         clearTimeout(timer);
       }
     }
 
-    /* ============================================================
-       SAFE TELEGRAM SDK INITIALIZATION (BOUNDED WAIT)
-       ============================================================ */
-    async function waitForTelegramWebApp(maxWaitMs = 2200) {
-      const start = Date.now();
-      while (Date.now() - start < maxWaitMs) {
-        if (window.Telegram && window.Telegram.WebApp) {
-          return window.Telegram.WebApp;
-        }
-        await new Promise((r) => setTimeout(r, 80));
+    /* ============================================================================
+       STAGE 1 & 2: TELEGRAM SDK INIT & SPLASH STARTUP FLOW
+       ============================================================================ */
+    async function waitForTelegramSdk(maxMs = 2200) {
+      const started = Date.now();
+      while (Date.now() - started < maxMs) {
+        if (window.Telegram && window.Telegram.WebApp) return window.Telegram.WebApp;
+        await new Promise((r) => setTimeout(r, 75));
       }
       return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     }
 
-    function isRunningInsideTelegram(webApp) {
+    function checkTelegramOnlyEnvironment(webApp) {
       if (!webApp) return false;
       const raw = String(webApp.initData || "").trim();
       const user = webApp.initDataUnsafe && webApp.initDataUnsafe.user;
@@ -1381,46 +1230,16 @@
       return true;
     }
 
-    function enforceTelegramOnlyEnvironment(webApp) {
-      if (!isRunningInsideTelegram(webApp)) {
-        clearTimeout(splashWatchdogTimer);
-        const splash = document.getElementById("splash-screen");
-        const shell = document.querySelector(".app-shell");
-        const lockScreen = document.getElementById("telegram-only-screen");
-        if (splash) splash.style.display = "none";
-        if (shell) shell.style.display = "none";
-        if (lockScreen) lockScreen.style.display = "flex";
-        return false;
-      }
-      return true;
+    function showTelegramOnlyScreen() {
+      clearTimeout(watchdogTimer);
+      const splash = document.getElementById("splash-screen");
+      const shell = document.querySelector(".app-shell");
+      const lock = document.getElementById("telegram-only-screen");
+      if (splash) splash.style.display = "none";
+      if (shell) shell.style.display = "none";
+      if (lock) lock.style.display = "flex";
     }
 
-    /* ============================================================
-       SAFE FIREBASE INITIALIZATION (SINGLETON, NON-BLOCKING)
-       ============================================================ */
-    function initFirebaseSingleton() {
-      try {
-        if (typeof firebase === "undefined") {
-          console.warn("[JOINORA] Firebase SDK unavailable; continuing via backend API.");
-          return null;
-        }
-        if (!firebase.apps || !firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        return firebase.database();
-      } catch (err) {
-        console.error("[JOINORA] Firebase init warning:", err.message);
-        try {
-          return firebase.database();
-        } catch (_) {
-          return null;
-        }
-      }
-    }
-
-    /* ============================================================
-       SPLASH SCREEN UI HELPERS & WATCHDOG
-       ============================================================ */
     function setSplashProgress(pct, text) {
       const fill = document.getElementById("splash-fill");
       const label = document.getElementById("splash-label");
@@ -1428,331 +1247,141 @@
       if (label) label.textContent = text;
     }
 
-    function showSplashError(errorText) {
-      clearTimeout(splashWatchdogTimer);
+    function showSplashFailure(message) {
+      clearTimeout(watchdogTimer);
       setSplashProgress("100%", "Verification Paused");
-      const box = document.getElementById("splash-error-box");
-      const msg = document.getElementById("splash-error-msg");
-      if (msg) msg.textContent = errorText;
-      if (box) box.classList.remove("hidden");
+      document.getElementById("splash-error-msg").textContent = message;
+      document.getElementById("splash-error-box").classList.remove("hidden");
     }
 
-    function hideSplashScreen() {
-      clearTimeout(splashWatchdogTimer);
+    function hideSplash() {
+      clearTimeout(watchdogTimer);
       const splash = document.getElementById("splash-screen");
       if (!splash || splash.style.display === "none") return;
       splash.classList.add("fade-out");
-      setTimeout(() => {
-        splash.style.display = "none";
-      }, 380);
+      setTimeout(() => { splash.style.display = "none"; }, 380);
     }
 
-    function fallbackToJoinGate() {
-      if (!APP_STATE.channels.length) {
-        APP_STATE.channels = DEFAULT_CHANNELS.map((c) => ({ ...c, verified: false, status: "not_joined" }));
-      }
-      APP_STATE.channelsVerified = false;
-      renderChannels();
-      hideSplashScreen();
-      switchScreen("join");
-      showToast("⚠️ Tap Check Membership once your connection is ready.");
-    }
-
-    function retryAppStartup() {
-      const box = document.getElementById("splash-error-box");
-      if (box) box.classList.add("hidden");
-      bootJoinoraApp();
-    }
-
-    /* ============================================================
-       ORDERED STARTUP FLOW (NEVER FREEZES)
-       ============================================================ */
-    async function bootJoinoraApp() {
-      clearTimeout(splashWatchdogTimer);
-      splashWatchdogTimer = setTimeout(() => {
-        showSplashError("Startup took longer than expected. Check your network or backend URL and tap Retry.");
-      }, MAX_SPLASH_WAIT_MS);
+    async function runStartupFlow() {
+      document.getElementById("splash-error-box").classList.add("hidden");
+      clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(() => {
+        showSplashFailure("Verification took too long. Check your connection and tap Retry.");
+      }, SPLASH_WATCHDOG_MS);
 
       try {
-        // Step 1 & 2: Initialize Telegram WebApp SDK
-        setSplashProgress("22%", "Connecting to Telegram SDK...");
-        tg = await waitForTelegramWebApp(2200);
+        setSplashProgress("25%", "Initializing Telegram Mini App...");
+        tg = await waitForTelegramSdk(2200);
         if (tg) {
           try { tg.ready(); } catch (_) {}
           try { tg.expand(); } catch (_) {}
         }
 
-        // Step 3: Enforce Telegram-only environment
-        if (!enforceTelegramOnlyEnvironment(tg)) return;
-
-        initDataRaw = tg.initData;
-        telegramUser = tg.initDataUnsafe.user;
-
-        // Step 4: Initialize Firebase singleton & resolve live backendUrl if configured in Admin Panel
-        setSplashProgress("45%", "Connecting to JOINORA Cloud...");
-        db = initFirebaseSingleton();
-
-        if (db) {
-          try {
-            const cfgSnap = await withTimeout(
-              db.ref("joinora/appSettings/backendUrl").once("value"),
-              3500,
-              "Firebase backendUrl lookup timeout"
-            );
-            const liveBackend = cfgSnap.val();
-            if (liveBackend && /^https?:\/\//i.test(String(liveBackend).trim())) {
-              BACKEND_URL = String(liveBackend).trim().replace(/\/$/, "");
-              try { localStorage.setItem("JOINORA_BACKEND_URL", BACKEND_URL); } catch (_) {}
-            }
-          } catch (e) {
-            console.warn("[JOINORA] Using default/cached BACKEND_URL:", e.message);
-          }
-
-          withTimeout(db.ref("joinora/channels").once("value"), 4500, "Firebase channel read timeout")
-            .then(async (chSnap) => {
-              if (!chSnap.exists()) {
-                const seed = {};
-                DEFAULT_CHANNELS.forEach((c) => { seed[c.id] = c; });
-                await db.ref("joinora/channels").set(seed).catch(() => {});
-              }
-            })
-            .catch((e) => console.warn("[JOINORA] Non-critical channel seed skipped:", e.message));
-        }
-
-        // Step 5 & 6: Validate Telegram initData + Verify Channel Memberships via Backend
-        setSplashProgress("72%", "Verifying Telegram Session & Channels...");
-        const bootRes = await apiPost("/api/session/bootstrap", {}, REQUEST_TIMEOUT_MS);
-
-        if (!bootRes || !bootRes.ok) {
-          showSplashError(
-            (bootRes && bootRes.error)
-              ? bootRes.error
-              : "Could not reach JOINORA backend server. Verify deployment & bot token."
-          );
+        if (!checkTelegramOnlyEnvironment(tg)) {
+          showTelegramOnlyScreen();
           return;
         }
 
-        // Step 7: Hydrate User Profile, Wallet & Membership Memory
-        APP_STATE.user = bootRes.user;
-        APP_STATE.channels = (bootRes.membership && bootRes.membership.channels && bootRes.membership.channels.length)
-          ? bootRes.membership.channels
-          : DEFAULT_CHANNELS.map((c) => ({ ...c, verified: false, status: "not_joined" }));
-        APP_STATE.missingChannels = (bootRes.membership && bootRes.membership.missingChannels) || [];
-        APP_STATE.channelsVerified = Boolean(bootRes.membership && bootRes.membership.allMandatoryVerified);
+        initDataRaw = tg.initData;
+        tgUser = tg.initDataUnsafe.user;
 
-        syncUserAndWalletUI();
-        attachRealtimeListeners(String(telegramUser.id));
+        setSplashProgress("65%", "Validating Session & Channel Membership...");
+        const res = await backendRequest("/api/session/verify", "POST", {});
 
-        // Step 8 & 9: Dismiss Splash & Open Home (if verified) or Join Channels Gate
-        setSplashProgress("100%", APP_STATE.channelsVerified ? "Verified! Opening Home..." : "Channel Join Required");
+        if (!res || !res.ok) {
+          showSplashFailure((res && res.error) || "Unable to verify session with JOINORA server.");
+          return;
+        }
+
+        applyBackendPayload(res);
+        setSplashProgress("100%", STATE.verified ? "Verified! Opening Home..." : "Channel Verification Required");
 
         setTimeout(() => {
-          hideSplashScreen();
-          if (APP_STATE.channelsVerified) {
-            if (bootRes.referralResult && bootRes.referralResult.rewarded) {
-              showToast("🎉 Referral verified! Your inviter earned 1 Scratch Card.");
+          hideSplash();
+          if (STATE.verified) {
+            if (res.referral && res.referral.rewarded) {
+              showToast("🎉 Referral verified! Your referrer received 1 Scratch Card.");
             }
             switchScreen("home");
           } else {
-            renderChannels();
             switchScreen("join");
           }
-        }, 350);
+        }, 320);
       } catch (err) {
-        console.error("[JOINORA] Boot error:", err);
-        showSplashError(err.message || "Unexpected startup error. Tap Retry.");
+        showSplashFailure(err.message || "Unexpected startup error.");
       }
     }
 
-    /* ============================================================
-       REALTIME FIREBASE LISTENERS (ATTACHED ONCE, ERROR-SAFE)
-       ============================================================ */
-    function attachRealtimeListeners(tgId) {
-      if (!db || listenersAttached) return;
-      listenersAttached = true;
+    function applyBackendPayload(res) {
+      STATE.user = res.user;
+      STATE.channels = (res.membership && res.membership.channels) || [];
+      STATE.verified = Boolean(res.membership && res.membership.allMandatoryVerified);
+      STATE.scratchCards = res.scratchCards || [];
+      STATE.referrals = res.referrals || [];
+      STATE.transactions = res.transactions || [];
+      STATE.redeemHistory = res.redeemHistory || [];
+      STATE.leaderboard = res.leaderboard || [];
+      if (res.economy) STATE.economy = { ...STATE.economy, ...res.economy };
+      if (res.publicConfig) STATE.publicConfig = { ...STATE.publicConfig, ...res.publicConfig };
 
-      const onErr = (label) => (err) => console.warn(`[JOINORA] Firebase listener (${label}):`, err.message);
+      const firstUnclaimed = STATE.scratchCards.find((c) => !c.claimed);
+      STATE.activeScratchId = firstUnclaimed ? firstUnclaimed.id : (STATE.scratchCards[0] ? STATE.scratchCards[0].id : null);
 
-      db.ref(`joinora/users/${tgId}`).on("value", (snap) => {
-        if (!snap.exists()) return;
-        APP_STATE.user = snap.val();
-        syncUserAndWalletUI();
-      }, onErr("user"));
+      renderChannelsList();
+      renderAllUserViews();
 
-      db.ref(`joinora/userMemberships/${tgId}`).on("value", (snap) => {
-        const memMap = snap.val() || {};
-        if (!APP_STATE.channels.length) return;
-        let hasMissing = false;
-        APP_STATE.channels = APP_STATE.channels.map((ch) => {
-          const m = memMap[ch.id];
-          const verified = m ? !!m.verified : ch.verified;
-          const status = m ? m.status : ch.status;
-          if (ch.mandatory !== false && !verified) hasMissing = true;
-          return { ...ch, verified, status };
-        });
-        APP_STATE.missingChannels = APP_STATE.channels.filter((c) => c.mandatory !== false && !c.verified);
-        APP_STATE.channelsVerified = !hasMissing;
-        renderChannels();
-        if (!APP_STATE.channelsVerified && APP_STATE.currentScreen !== "join") {
-          showToast("⚠️ Mandatory channel left! Rejoin to unlock features.");
-          switchScreen("join");
-        }
-      }, onErr("memberships"));
-
-      db.ref(`joinora/scratchCards/${tgId}`).on("value", (snap) => {
-        const val = snap.val() || {};
-        APP_STATE.scratchCards = Object.entries(val).map(([id, c]) => ({ id, ...c })).reverse();
-        const firstUnclaimed = APP_STATE.scratchCards.find((c) => !c.claimed);
-        if (firstUnclaimed) APP_STATE.activeScratchId = firstUnclaimed.id;
-        syncUserAndWalletUI();
-        renderScratchHistory();
-      }, onErr("scratchCards"));
-
-      db.ref(`joinora/referrals/${tgId}`).on("value", (snap) => {
-        const val = snap.val() || {};
-        APP_STATE.referrals = Object.values(val).reverse();
-        renderReferrals();
-      }, onErr("referrals"));
-
-      db.ref(`joinora/transactions/${tgId}`).limitToLast(30).on("value", (snap) => {
-        const val = snap.val() || {};
-        APP_STATE.transactions = Object.values(val).reverse();
-        renderTransactions();
-      }, onErr("transactions"));
-
-      db.ref("joinora/redeemRequests").orderByChild("telegramId").equalTo(tgId).on("value", (snap) => {
-        const val = snap.val() || {};
-        APP_STATE.redeemOrders = Object.entries(val).map(([id, r]) => ({ id, ...r })).reverse();
-        renderGplayOrders();
-        renderRedeemHistory();
-      }, onErr("redeemRequests"));
-
-      db.ref("joinora/users").on("value", (snap) => {
-        const val = snap.val() || {};
-        APP_STATE.allUsersForRank = Object.values(val)
-          .filter((u) => !u.blocked)
-          .sort((a, b) => Number(b.totalEarned || 0) - Number(a.totalEarned || 0));
-        renderLeaderboards();
-      }, onErr("leaderboard"));
-
-      db.ref("joinora/economy").on("value", (snap) => {
-        if (snap.exists()) {
-          const e = snap.val();
-          APP_STATE.minRedeem = Number(e.minRedeem || 10);
-          APP_STATE.maxRedeem = Number(e.maxRedeem || 1000);
-          syncUserAndWalletUI();
-        }
-      }, onErr("economy"));
-
-      db.ref("joinora/appSettings").on("value", (snap) => {
-        if (snap.exists() && snap.val().supportUsername) {
-          APP_STATE.supportUsername = snap.val().supportUsername;
-          const el = document.getElementById("dynamic-support-user");
-          if (el) el.textContent = APP_STATE.supportUsername;
-        }
-      }, onErr("appSettings"));
-    }
-
-    /* ============================================================
-       NAVIGATION & HEADER
-       ============================================================ */
-    const SCREEN_META = {
-      join: { title: "Join All Channels", back: false, rightIcon: "🎧" },
-      home: { title: "JOINORA", back: false, rightIcon: "🔔" },
-      refer: { title: "Refer & Earn", back: true, rightIcon: "🔔" },
-      scratch: { title: "Scratch Card", back: true, rightIcon: "🔔" },
-      wallet: { title: "My Wallet", back: true, rightIcon: "🔔" },
-      redeem: { title: "Redeem", back: true, rightIcon: "🔔" },
-      upi: { title: "UPI Redeem", back: true, rightIcon: "🔔" },
-      gplay: { title: "Google Play", back: true, rightIcon: "🔔" },
-      history: { title: "Redeem History", back: true, rightIcon: "🔔" },
-      leaderboard: { title: "Top Earners", back: true, rightIcon: "🔔" },
-      profile: { title: "Profile & Settings", back: true, rightIcon: "🔔" }
-    };
-
-    function switchScreen(screenName) {
-      if (!APP_STATE.channelsVerified && screenName !== "join") {
-        showToast("🔒 Join all required channels first!");
-        screenName = "join";
+      // Surface Telegram API error on Join page if any getChatMember call failed
+      const errBox = document.getElementById("join-api-error");
+      if (res.membership && res.membership.telegramApiErrors > 0) {
+        document.getElementById("join-api-error-text").textContent =
+          "⚠️ Telegram Bot API could not verify one or more channels. Ensure @Joinora_bot is Administrator in all channels, then tap Retry.";
+        errBox.classList.remove("hidden");
+      } else {
+        errBox.classList.add("hidden");
       }
-
-      APP_STATE.currentScreen = screenName;
-      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
-      const target = document.getElementById(`screen-${screenName}`);
-      if (target) target.classList.add("active");
-
-      const meta = SCREEN_META[screenName] || SCREEN_META.home;
-      const centerEl = document.getElementById("top-center-title");
-      centerEl.textContent = meta.title;
-      centerEl.className = screenName === "home" ? "brand-title" : "page-header-title";
-      document.getElementById("top-left-icon").textContent = meta.back ? "‹" : "☰";
-      document.getElementById("top-right-icon").textContent = meta.rightIcon;
-
-      const nav = document.getElementById("bottom-nav");
-      if (APP_STATE.channelsVerified) nav.classList.remove("hidden");
-      else nav.classList.add("hidden");
-
-      document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
-      const navKey = ["upi", "gplay", "history"].includes(screenName) ? "redeem" : screenName;
-      const activeNav = document.getElementById(`nav-${navKey}`);
-      if (activeNav) activeNav.classList.add("active");
-
-      if (screenName === "scratch") initScratchCanvas();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function handleTopLeft() {
-      if (!APP_STATE.channelsVerified) return;
-      if (APP_STATE.currentScreen === "home") switchScreen("profile");
-      else if (["upi", "gplay"].includes(APP_STATE.currentScreen)) switchScreen("redeem");
-      else switchScreen("home");
-    }
-
-    function handleTopRight() {
-      if (APP_STATE.currentScreen === "join") openSupportChat();
-      else showToast("🔔 Real-time Telegram verification active!");
-    }
-
-    /* ============================================================
-       CHANNEL JOINING & VERIFICATION
-       ============================================================ */
-    function renderChannels() {
+    /* ============================================================================
+       CHANNEL JOIN & BACKEND VERIFY FLOW
+       ============================================================================ */
+    function renderChannelsList() {
       const container = document.getElementById("channels-container");
       const stepsWrap = document.getElementById("progress-steps");
-      const mandatory = APP_STATE.channels.filter((c) => c.mandatory !== false);
+      const mandatory = STATE.channels.filter((c) => c.mandatory !== false);
       const verifiedCount = mandatory.filter((c) => c.verified).length;
 
-      const displayList = verifiedCount > 0 && verifiedCount < mandatory.length
-        ? mandatory.filter((c) => !c.verified)
-        : mandatory;
-
-      container.innerHTML = displayList.map((ch) => {
+      container.innerHTML = mandatory.map((ch) => {
+        const isJoined = ch.verified === true;
         const isPendingReq = ch.status === "pending_request";
-        const statusLabel = ch.verified
-          ? "● Verified Member"
+        const statusText = isJoined
+          ? "● Joined & Verified"
           : isPendingReq
-          ? "⏳ Join Request Pending Admin Approval"
+          ? "⏳ Request Pending Approval"
           : ch.status === "left"
           ? "⚠️ Left Channel — Rejoin Required"
-          : ch.username || "Mandatory Channel";
+          : ch.errorDetail
+          ? `⚠️ ${ch.errorDetail}`
+          : "Not Joined";
 
-        const btnClass = ch.verified ? "btn-3d-green" : isPendingReq ? "btn-3d-gold" : "btn-3d-purple";
-        const btnText = ch.verified ? "Verified ✓" : isPendingReq ? "Pending" : "Join";
+        const statusColor = isJoined ? "#16a34a" : isPendingReq ? "#b45309" : "#dc2626";
 
         return `
           <div class="channel-row">
-            <div style="display: flex; align-items: center; gap: 11px;">
-              <div class="channel-avatar" style="background: ${ch.gradient || 'linear-gradient(135deg, #3b82f6, #1d4ed8)'};">${ch.icon || '✈️'}</div>
-              <div>
-                <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">${ch.name}</div>
-                <div style="font-size: 11px; font-weight: 700; color: ${ch.verified ? '#16a34a' : isPendingReq ? '#b45309' : '#dc2626'};">
-                  ${statusLabel}
-                </div>
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+              <div class="channel-avatar" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">${ch.logo || "✈️"}</div>
+              <div style="min-width: 0;">
+                <div style="font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ch.name}</div>
+                <div style="font-size: 10.5px; font-weight: 700; color: ${statusColor};">${statusText}</div>
               </div>
             </div>
-            <button class="${btnClass}" style="padding: 8px 18px; font-size: 12.5px; border-radius: 999px;" onclick="openTelegramChannel('${ch.url}')">
-              ${btnText}
-            </button>
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+              <button type="button" class="btn-3d-blue" style="padding: 7px 12px; font-size: 11.5px;" onclick="openChannelInsideTelegram('${ch.inviteUrl}')">
+                JOIN
+              </button>
+              <button type="button" class="${isJoined ? 'btn-3d-green' : 'btn-3d-purple'}" style="padding: 7px 12px; font-size: 11.5px; border-radius: 999px;" onclick="verifyMembershipsWithBackend(false)">
+                ${isJoined ? 'Verified ✓' : 'VERIFY'}
+              </button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1760,48 +1389,52 @@
       document.getElementById("join-counter").textContent = `(${verifiedCount}/${mandatory.length})`;
       const pct = mandatory.length > 0 ? (verifiedCount / mandatory.length) * 100 : 0;
       stepsWrap.innerHTML = `<div class="progress-line-active" style="width: ${pct}%;"></div>` +
-        mandatory.map((ch, i) => `
-          <div class="step-node ${ch.verified ? 'done' : ''}">${ch.verified ? '✓' : i + 1}</div>
-        `).join("");
+        mandatory.map((ch, i) => `<div class="step-node ${ch.verified ? 'done' : ''}">${ch.verified ? '✓' : i + 1}</div>`).join("");
     }
 
-    function openTelegramChannel(url) {
+    // Opens channel inside Telegram SDK without ever auto-marking joined
+    function openChannelInsideTelegram(url) {
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(url);
-        showToast("Join the channel in Telegram, then tap Check Membership!");
+        showToast("After joining in Telegram, return here and tap VERIFY.");
       } else {
-        enforceTelegramOnlyEnvironment(tg);
+        showTelegramOnlyScreen();
       }
     }
 
-    async function verifyAllChannels() {
-      const btn = document.getElementById("btn-check-membership");
+    async function verifyMembershipsWithBackend(showCelebration) {
+      const btn = document.getElementById("btn-verify-all");
       btn.disabled = true;
-      btn.textContent = "⏳ Verifying via @Joinora_bot...";
+      btn.textContent = "⏳ Checking Telegram Membership...";
 
       try {
-        const res = await apiPost("/api/session/bootstrap", {}, REQUEST_TIMEOUT_MS);
+        const res = await backendRequest("/api/session/verify", "POST", {});
         if (!res || !res.ok) {
-          showToast(`❌ ${(res && res.error) || "Verification request failed. Tap Check Membership again."}`);
+          const msg = (res && res.error) || "Telegram API verification failed. Please retry.";
+          document.getElementById("join-api-error-text").textContent = `❌ ${msg}`;
+          document.getElementById("join-api-error").classList.remove("hidden");
+          showToast(`❌ ${msg}`);
           return;
         }
 
-        APP_STATE.user = res.user;
-        APP_STATE.channels = (res.membership && res.membership.channels) || APP_STATE.channels;
-        APP_STATE.missingChannels = (res.membership && res.membership.missingChannels) || [];
-        APP_STATE.channelsVerified = Boolean(res.membership && res.membership.allMandatoryVerified);
-        renderChannels();
+        applyBackendPayload(res);
 
-        if (APP_STATE.channelsVerified) {
-          document.getElementById("celeb-title").textContent = "All Channels Verified!";
-          document.getElementById("celeb-desc").textContent = `Welcome ${APP_STATE.user.firstName} (ID #${APP_STATE.user.displayId})! All features unlocked.`;
-          document.getElementById("celebration-modal").classList.add("open");
+        if (STATE.verified) {
+          if (showCelebration) {
+            document.getElementById("celeb-title").textContent = "All Channels Verified!";
+            document.getElementById("celeb-desc").textContent = `Welcome ${STATE.user.firstName} (ID #${STATE.user.displayId})! Home & Rewards are unlocked.`;
+            document.getElementById("celebration-modal").classList.add("open");
+          } else {
+            showToast("✅ All mandatory channels verified!");
+            switchScreen("home");
+          }
         } else {
-          showToast(`⚠️ ${APP_STATE.missingChannels.length} channel(s) still unverified or awaiting join-request approval.`);
+          const missing = (res.membership && res.membership.missingChannels) || [];
+          showToast(`⚠️ ${missing.length} mandatory channel(s) still not joined or pending approval.`);
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = "🛡️ Check Membership";
+        btn.textContent = "🛡️ VERIFY ALL & UNLOCK HOME";
       }
     }
 
@@ -1810,52 +1443,210 @@
       switchScreen("home");
     }
 
-    /* ============================================================
-       WALLET, SCRATCH, REDEEM & LEADERBOARD UI SYNC
-       ============================================================ */
-    function syncUserAndWalletUI() {
-      const u = APP_STATE.user;
+    /* ============================================================================
+       NAVIGATION & TOP BAR
+       ============================================================================ */
+    const SCREEN_META = {
+      join: { title: "Join Channels", back: false, rightIcon: "🎧" },
+      home: { title: "JOINORA", back: false, rightIcon: "🔔" },
+      refer: { title: "Refer & Earn", back: true, rightIcon: "🔔" },
+      scratch: { title: "Scratch & Win", back: true, rightIcon: "🔔" },
+      wallet: { title: "My Wallet", back: true, rightIcon: "🔔" },
+      redeem: { title: "Redeem", back: true, rightIcon: "🔔" },
+      leaderboard: { title: "Leaderboard", back: true, rightIcon: "🔔" },
+      profile: { title: "Profile", back: true, rightIcon: "🔔" }
+    };
+
+    function switchScreen(name) {
+      if (!STATE.verified && name !== "join") {
+        showToast("🔒 Join and verify all mandatory channels first!");
+        name = "join";
+      }
+
+      STATE.currentScreen = name;
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      const target = document.getElementById(`screen-${name}`);
+      if (target) target.classList.add("active");
+
+      const meta = SCREEN_META[name] || SCREEN_META.home;
+      const center = document.getElementById("top-center-title");
+      center.textContent = meta.title;
+      center.className = name === "home" ? "brand-title" : "page-header-title";
+      document.getElementById("top-left-icon").textContent = meta.back ? "‹" : "☰";
+      document.getElementById("top-right-icon").textContent = meta.rightIcon;
+
+      const nav = document.getElementById("bottom-nav");
+      if (STATE.verified) nav.classList.remove("hidden");
+      else nav.classList.add("hidden");
+
+      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+      const navKey = ["wallet", "scratch", "leaderboard"].includes(name) ? "home" : name;
+      const activeNav = document.getElementById(`nav-${navKey}`);
+      if (activeNav) activeNav.classList.add("active");
+
+      if (name === "scratch") initScratchCanvas();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleTopLeft() {
+      if (!STATE.verified) return;
+      if (STATE.currentScreen === "home") switchScreen("profile");
+      else switchScreen("home");
+    }
+
+    function handleTopRight() {
+      if (STATE.currentScreen === "join") openSupportChat();
+      else showToast("🔔 Live Telegram verification & rewards active!");
+    }
+
+    /* ============================================================================
+       RENDER ALL REAL DATABASE DATA
+       ============================================================================ */
+    function renderAllUserViews() {
+      const u = STATE.user;
       if (!u) return;
 
+      const unclaimed = STATE.scratchCards.filter((c) => !c.claimed);
       const refLink = `https://t.me/Joinora_bot/app?startapp=ref_${u.telegramId}`;
-      document.getElementById("user-ref-link").textContent = refLink;
-      document.getElementById("prof-name").textContent = u.firstName || "Member";
-      document.getElementById("prof-username").textContent = u.username ? `@${u.username}` : `User #${u.displayId}`;
-      document.getElementById("prof-id").textContent = `User ID: #${u.displayId} • TG: ${u.telegramId}`;
 
+      // Home
       document.getElementById("home-balance-val").textContent = Number(u.balance || 0).toFixed(2);
+      document.getElementById("home-total-earned").textContent = Number(u.totalEarned || 0).toFixed(0);
+      document.getElementById("home-ref-count").textContent = Number(u.successfulReferrals || 0);
+      document.getElementById("home-card-count").textContent = unclaimed.length;
+      if (STATE.publicConfig.announcement) {
+        document.getElementById("home-announcement").textContent = STATE.publicConfig.announcement;
+      }
+
+      const badge = document.getElementById("home-scratch-badge");
+      badge.textContent = unclaimed.length;
+      badge.style.display = unclaimed.length > 0 ? "inline-block" : "none";
+
+      // Refer
+      document.getElementById("user-ref-link").textContent = refLink;
+      const verifiedRefs = STATE.referrals.filter((r) => r.status === "VERIFIED");
+      const pendingRefs = STATE.referrals.filter((r) => r.status !== "VERIFIED");
+      document.getElementById("ref-stat-success").textContent = verifiedRefs.length;
+      document.getElementById("ref-stat-pending").textContent = pendingRefs.length;
+      document.getElementById("ref-stat-cards").textContent = STATE.scratchCards.length;
+
+      document.getElementById("referral-history-list").innerHTML = STATE.referrals.length
+        ? STATE.referrals.map((r) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 10px; border-radius:13px; background:#f8fafc; border:1px solid #e2e8f0; margin-bottom:8px;">
+              <div>
+                <div style="font-size:13px; font-weight:800;">${r.referredName || "User"}</div>
+                <div style="font-size:11px; color:#64748b;">ID #${r.referredDisplayId || "—"}</div>
+              </div>
+              <span style="font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; background:${r.status === 'VERIFIED' ? '#dcfce7' : '#fef3c7'}; color:${r.status === 'VERIFIED' ? '#15803d' : '#b45309'};">
+                ${r.status === "VERIFIED" ? "Verified • +1 Card" : "Pending Channels"}
+              </span>
+            </div>
+          `).join("")
+        : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">No referrals yet. Share your link above!</div>`;
+
+      // Scratch History
+      document.getElementById("unclaimed-pill").textContent = `${unclaimed.length} Unclaimed`;
+      document.getElementById("scratch-history-list").innerHTML = STATE.scratchCards.length
+        ? STATE.scratchCards.map((c) => `
+            <div onclick="selectScratchCard('${c.id}')" style="display:flex; justify-content:space-between; align-items:center; padding:10px 11px; border-radius:14px; background:${c.id === STATE.activeScratchId ? '#eff6ff' : '#f8fafc'}; border:1.5px solid ${c.id === STATE.activeScratchId ? '#60a5fa' : '#e2e8f0'}; margin-bottom:8px; cursor:pointer;">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <span style="font-size:22px;">🎁</span>
+                <div>
+                  <div style="font-size:13px; font-weight:800;">${c.claimed ? `Won ₹${c.reward}` : "Unscratched Card"}</div>
+                  <div style="font-size:10.5px; color:#64748b;">From: ${c.referredName || "Referral"}</div>
+                </div>
+              </div>
+              <span style="font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; background:${c.claimed ? '#dcfce7' : '#fef08a'}; color:${c.claimed ? '#15803d' : '#854d0e'};">
+                ${c.claimed ? "Claimed" : "Scratch Now"}
+              </span>
+            </div>
+          `).join("")
+        : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">Refer friends to earn ₹2–₹5 scratch cards!</div>`;
+
+      // Wallet
       document.getElementById("wallet-balance-val").textContent = Number(u.balance || 0).toFixed(2);
       document.getElementById("wallet-total-earned").textContent = Number(u.totalEarned || 0).toFixed(2);
       document.getElementById("wallet-ref-earned").textContent = Number(u.referralEarnings || 0).toFixed(2);
       document.getElementById("wallet-scratch-earned").textContent = Number(u.scratchRewards || 0).toFixed(2);
       document.getElementById("wallet-total-redeemed").textContent = Number(u.totalRedeemed || 0).toFixed(2);
-      document.getElementById("dynamic-min-redeem").textContent = APP_STATE.minRedeem;
-      document.getElementById("dynamic-max-redeem").textContent = APP_STATE.maxRedeem.toLocaleString();
 
-      const unclaimed = APP_STATE.scratchCards.filter((c) => !c.claimed).length;
-      const badge = document.getElementById("home-scratch-badge");
-      badge.textContent = unclaimed;
-      badge.style.display = unclaimed > 0 ? "inline-block" : "none";
-      document.getElementById("unclaimed-pill").textContent = `${unclaimed} Unclaimed`;
-      document.getElementById("ref-stat-cards").textContent = APP_STATE.scratchCards.length;
+      document.getElementById("wallet-transactions-list").innerHTML = STATE.transactions.length
+        ? STATE.transactions.map((t) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 4px; border-bottom:1px solid #f1f5f9;">
+              <div>
+                <div style="font-size:13px; font-weight:800;">${t.title}</div>
+                <div style="font-size:10.5px; color:#64748b;">${new Date(t.timestamp || Date.now()).toLocaleString()}</div>
+              </div>
+              <span style="font-size:13px; font-weight:800; color:${t.type === 'CREDIT' ? '#16a34a' : '#dc2626'};">
+                ${t.type === "CREDIT" ? "+" : "-"} ₹${Number(t.amount).toFixed(2)}
+              </span>
+            </div>
+          `).join("")
+        : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">No transactions yet.</div>`;
+
+      // Redeem & Merchant QR
+      document.querySelectorAll(".min-redeem-lbl").forEach((el) => { el.textContent = STATE.economy.minRedeem || 10; });
+      const qrBox = document.getElementById("admin-merchant-qr-box");
+      if (STATE.publicConfig.merchantQrImage) {
+        qrBox.innerHTML = `<img src="${STATE.publicConfig.merchantQrImage}" alt="Admin Merchant QR" style="max-width:170px; max-height:170px; border-radius:12px; margin:0 auto; display:block;" />`;
+      }
+
+      document.getElementById("redeem-history-container").innerHTML = STATE.redeemHistory.length
+        ? STATE.redeemHistory.map((o) => {
+            const bg = o.status === "Completed" ? "#dcfce7" : o.status === "Rejected" ? "#fee2e2" : "#fef3c7";
+            const fg = o.status === "Completed" ? "#15803d" : o.status === "Rejected" ? "#b91c1c" : "#b45309";
+            return `
+              <div style="padding:11px; border-radius:15px; background:#f8fafc; border:1px solid #e2e8f0; margin-bottom:9px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span style="font-size:13px; font-weight:800;">${o.title}</span>
+                  <span style="font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:999px; background:${bg}; color:${fg};">${o.status}</span>
+                </div>
+                ${o.redeemCode ? `
+                  <div style="display:flex; justify-content:space-between; align-items:center; background:#eff6ff; border:1px dashed #3b82f6; padding:7px 10px; border-radius:11px; margin-top:6px;">
+                    <span style="font-family:monospace; font-size:12.5px; font-weight:800; color:#1e3a8a;">${o.redeemCode}</span>
+                    <button type="button" class="btn-3d-blue" style="padding:4px 10px; font-size:11px;" onclick="copyCode('${o.redeemCode}')">COPY CODE</button>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")
+        : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">No redemption requests yet.</div>`;
+
+      // Leaderboard
+      const medalColors = ["#f59e0b", "#94a3b8", "#d97706", "#3b82f6", "#6366f1"];
+      const myEntry = STATE.leaderboard.find((x) => x.displayId === u.displayId);
+      document.getElementById("user-rank-pill").textContent = myEntry ? `Your Rank: #${myEntry.rank}` : "Your Rank: —";
+
+      const renderLbRows = (rows) => rows.length
+        ? rows.map((r, i) => `
+            <div class="leaderboard-row">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="rank-medal" style="background:${medalColors[i] || '#3b82f6'};">${r.rank}</div>
+                <div>
+                  <div style="font-size:13px; font-weight:800;">${r.firstName}</div>
+                  <div style="font-size:10px; color:#64748b;">ID #${r.displayId} • ${r.successfulReferrals} Refs</div>
+                </div>
+              </div>
+              <span style="font-size:13px; font-weight:800; color:#16a34a;">₹${Number(r.totalEarned).toFixed(2)}</span>
+            </div>
+          `).join("")
+        : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">No ranked earners yet.</div>`;
+
+      document.getElementById("home-leaderboard-preview").innerHTML = renderLbRows(STATE.leaderboard.slice(0, 3));
+      document.getElementById("full-leaderboard-list").innerHTML = renderLbRows(STATE.leaderboard);
+
+      // Profile
+      document.getElementById("prof-name").textContent = u.firstName || "Member";
+      document.getElementById("prof-username").textContent = u.username ? `@${u.username}` : `Member #${u.displayId}`;
+      document.getElementById("prof-id").textContent = `Display ID: #${u.displayId} • TG ID: ${u.telegramId}`;
+      document.getElementById("dynamic-support-user").textContent = STATE.publicConfig.supportUsername || "@JoinoraSupport";
     }
 
-    function copyRefLink() {
-      const link = document.getElementById("user-ref-link").textContent.trim();
-      navigator.clipboard.writeText(link);
-      showToast("📋 Referral link copied!");
-    }
-
-    function shareRefLink() {
-      const link = document.getElementById("user-ref-link").textContent.trim();
-      const text = encodeURIComponent("Join JOINORA, join all mandatory channels & win ₹2–₹5 Scratch Cards!");
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else enforceTelegramOnlyEnvironment(tg);
-    }
-
+    /* ============================================================================
+       INTERACTIVE SCRATCH CANVAS & CLAIM
+       ============================================================================ */
     function initScratchCanvas() {
-      const card = APP_STATE.scratchCards.find((c) => c.id === APP_STATE.activeScratchId) || APP_STATE.scratchCards[0];
+      const card = STATE.scratchCards.find((c) => c.id === STATE.activeScratchId) || STATE.scratchCards[0];
       const canvas = document.getElementById("scratch-canvas");
       const stage = document.getElementById("scratch-stage");
       const claimBtn = document.getElementById("btn-claim-reward");
@@ -1871,27 +1662,27 @@
         ctx.clearRect(0, 0, width, height);
         document.getElementById("scratch-reward-text").textContent = "₹0";
         claimBtn.disabled = true;
-        claimBtn.textContent = "No Unclaimed Cards";
-        hint.textContent = "Invite friends via Refer & Earn to earn ₹2–₹5 Scratch Cards!";
+        claimBtn.textContent = "No Unclaimed Scratch Cards";
+        hint.textContent = "Invite friends via Refer & Earn to unlock scratch cards!";
         return;
       }
 
       document.getElementById("scratch-reward-text").textContent = `₹${card.reward}`;
-      APP_STATE.scratchRevealed = !!card.claimed;
+      STATE.scratchRevealed = !!card.claimed;
 
       if (card.claimed) {
         ctx.clearRect(0, 0, width, height);
         canvas.style.pointerEvents = "none";
         claimBtn.disabled = true;
         claimBtn.textContent = "✓ Reward Already Claimed";
-        hint.textContent = "Select another unclaimed card below!";
+        hint.textContent = "Select another unclaimed card below.";
         return;
       }
 
       canvas.style.pointerEvents = "auto";
       claimBtn.disabled = true;
       claimBtn.textContent = "👆 Claim Reward";
-      hint.textContent = "👆 Rub your finger across the silver foil to reveal!";
+      hint.textContent = "👆 Rub across the silver foil to reveal!";
 
       const grad = ctx.createLinearGradient(0, 0, width, height);
       grad.addColorStop(0, "#94a3b8");
@@ -1910,7 +1701,7 @@
       let strokes = 0;
 
       function scratch(e) {
-        if (!drawing || APP_STATE.scratchRevealed) return;
+        if (!drawing || STATE.scratchRevealed) return;
         const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -1923,12 +1714,12 @@
         ctx.fill();
 
         strokes++;
-        if (strokes >= 18 && !APP_STATE.scratchRevealed) {
-          APP_STATE.scratchRevealed = true;
+        if (strokes >= 18 && !STATE.scratchRevealed) {
+          STATE.scratchRevealed = true;
           ctx.clearRect(0, 0, width, height);
           claimBtn.disabled = false;
           claimBtn.textContent = `🎉 Claim ₹${card.reward} Reward`;
-          hint.textContent = `You won ₹${card.reward}! Tap Claim Reward below.`;
+          hint.textContent = `You unlocked ₹${card.reward}! Tap Claim Reward below.`;
         }
       }
 
@@ -1940,278 +1731,113 @@
       canvas.ontouchend = () => { drawing = false; };
     }
 
-    function selectScratchCard(cardId) {
-      APP_STATE.activeScratchId = cardId;
+    function selectScratchCard(id) {
+      STATE.activeScratchId = id;
       initScratchCanvas();
-      renderScratchHistory();
+      renderAllUserViews();
     }
 
     async function claimScratchReward() {
-      const card = APP_STATE.scratchCards.find((c) => c.id === APP_STATE.activeScratchId);
+      const card = STATE.scratchCards.find((c) => c.id === STATE.activeScratchId);
       if (!card || card.claimed) return;
 
       const btn = document.getElementById("btn-claim-reward");
       btn.disabled = true;
-      btn.textContent = "Crediting Wallet...";
+      btn.textContent = "Claiming...";
 
-      const res = await apiPost("/api/scratch/claim", { cardId: card.id });
-      if (res.ok) showToast(`🎉 ₹${res.reward} credited to your wallet!`);
-      else {
+      const res = await backendRequest("/api/scratch/claim", "POST", { cardId: card.id });
+      if (res && res.ok) {
+        showToast(`🎉 ₹${res.reward} added to your wallet!`);
+        const refresh = await backendRequest("/api/session/verify", "POST", {});
+        if (refresh && refresh.ok) applyBackendPayload(refresh);
+        initScratchCanvas();
+      } else {
         btn.disabled = false;
         btn.textContent = `🎉 Claim ₹${card.reward} Reward`;
-        showToast(`❌ ${res.error || "Claim failed"}`);
+        showToast(`❌ ${(res && res.error) || "Claim failed"}`);
       }
     }
 
-    function selectUpiAmount(amt, btn) {
-      APP_STATE.selectedUpiAmount = amt;
-      document.getElementById("upi-selected-label").textContent = amt;
-      document.querySelectorAll(".upi-amt-pill").forEach((el) => {
-        el.className = "upi-amt-pill";
-        el.style.cssText = "padding: 8px; font-size: 13px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;";
-      });
-      btn.className = "upi-amt-pill btn-3d-blue";
-      btn.style.cssText = "padding: 8px; font-size: 13px;";
-    }
+    /* ============================================================================
+       REDEEM ACTIONS & SHARING
+       ============================================================================ */
+    function switchRedeemTab(mode) {
+      const upiBtn = document.getElementById("tab-redeem-upi");
+      const gpBtn = document.getElementById("tab-redeem-gplay");
+      const upiPanel = document.getElementById("redeem-panel-upi");
+      const gpPanel = document.getElementById("redeem-panel-gplay");
 
-    function handleQrUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-        showToast("❌ Only PNG, JPG, or WEBP QR images accepted.");
-        return;
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        showToast("❌ QR image must be under 2MB.");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        APP_STATE.uploadedQrPreview = e.target.result;
-        document.getElementById("qr-preview-img").src = e.target.result;
-        document.getElementById("qr-preview-box").classList.remove("hidden");
-        showToast("✅ Paytm Merchant QR ready for submission!");
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function submitUpiRedeem() {
-      const amt = APP_STATE.selectedUpiAmount;
-      if (!APP_STATE.uploadedQrPreview) {
-        showToast("⚠️ Upload your Paytm Merchant QR image first!");
-        return;
-      }
-      const res = await apiPost("/api/redeem/submit", {
-        method: "UPI",
-        amount: amt,
-        qrImageDataUrl: APP_STATE.uploadedQrPreview
-      });
-      if (res.ok) {
-        APP_STATE.uploadedQrPreview = null;
-        document.getElementById("qr-preview-box").classList.add("hidden");
-        showToast("✅ Paytm Merchant QR submitted for Admin verification!");
-        switchScreen("history");
+      if (mode === "UPI") {
+        upiBtn.className = "btn-3d-blue";
+        upiBtn.style.cssText = "padding:11px 8px; font-size:13px; border-radius:16px;";
+        gpBtn.className = "";
+        gpBtn.style.cssText = "padding:11px 8px; font-size:13px; border-radius:16px; border:1.5px solid #cbd5e1; background:#fff; font-weight:800; cursor:pointer;";
+        upiPanel.classList.remove("hidden");
+        gpPanel.classList.add("hidden");
       } else {
-        showToast(`❌ ${res.error}`);
+        gpBtn.className = "btn-3d-blue";
+        gpBtn.style.cssText = "padding:11px 8px; font-size:13px; border-radius:16px;";
+        upiBtn.className = "";
+        upiBtn.style.cssText = "padding:11px 8px; font-size:13px; border-radius:16px; border:1.5px solid #cbd5e1; background:#fff; font-weight:800; cursor:pointer;";
+        gpPanel.classList.remove("hidden");
+        upiPanel.classList.add("hidden");
       }
     }
 
-    function selectGplayDenom(amt) {
-      APP_STATE.selectedGplayDenom = amt;
-      document.getElementById("gp-selected-label").textContent = amt;
-      [10, 50].forEach((val) => {
-        const card = document.getElementById(`gp-card-${val}`);
-        if (val === amt) {
-          card.style.border = "2px solid #2563eb";
-          card.style.background = "#eff6ff";
-        } else {
-          card.style.border = "1.5px solid #cbd5e1";
-          card.style.background = "#ffffff";
-        }
+    function selectRedeemAmount(amt, btnEl) {
+      STATE.selectedAmount = amt;
+      document.querySelectorAll(".selected-amt-lbl").forEach((el) => { el.textContent = amt; });
+      const groupClass = btnEl.classList.contains("amt-pill-gp") ? ".amt-pill-gp" : ".amt-pill";
+      document.querySelectorAll(groupClass).forEach((el) => {
+        el.className = groupClass.slice(1);
+        el.style.cssText = "padding:8px; font-size:13px; border-radius:999px; border:1.5px solid #cbd5e1; background:#fff; font-weight:800; cursor:pointer;";
       });
+      btnEl.className = `${groupClass.slice(1)} btn-3d-blue`;
+      btnEl.style.cssText = "padding:8px; font-size:13px;";
     }
 
-    async function submitGplayRedeem() {
-      const amt = APP_STATE.selectedGplayDenom;
-      const res = await apiPost("/api/redeem/submit", { method: "GPLAY", amount: amt });
-      if (res.ok) showToast("✅ Google Play request submitted! Genuine code appears after Admin approval.");
-      else showToast(`❌ ${res.error}`);
+    async function submitRedeemRequest(method) {
+      const res = await backendRequest("/api/redeem/request", "POST", {
+        method,
+        amount: STATE.selectedAmount
+      });
+      if (res && res.ok) {
+        showToast("✅ Redemption request submitted! Track status below.");
+        const refresh = await backendRequest("/api/session/verify", "POST", {});
+        if (refresh && refresh.ok) applyBackendPayload(refresh);
+      } else {
+        showToast(`❌ ${(res && res.error) || "Redemption request failed"}`);
+      }
     }
 
-    function copyPlayCode(code) {
+    function copyRefLink() {
+      const link = document.getElementById("user-ref-link").textContent.trim();
+      navigator.clipboard.writeText(link);
+      showToast("📋 Referral link copied!");
+    }
+
+    function shareRefLink() {
+      const link = document.getElementById("user-ref-link").textContent.trim();
+      const text = encodeURIComponent("Join JOINORA, join all mandatory channels & win ₹2–₹5 Scratch Cards!");
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else showTelegramOnlyScreen();
+    }
+
+    function copyCode(code) {
       navigator.clipboard.writeText(code);
       showToast(`📋 Copied Redeem Code: ${code}`);
     }
 
-    function renderScratchHistory() {
-      const list = document.getElementById("scratch-history-list");
-      list.innerHTML = APP_STATE.scratchCards.length ? APP_STATE.scratchCards.map((c) => `
-        <div onclick="selectScratchCard('${c.id}')" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 11px; border-radius: 14px; background: ${c.id === APP_STATE.activeScratchId ? '#eff6ff' : '#f8fafc'}; border: 1.5px solid ${c.id === APP_STATE.activeScratchId ? '#60a5fa' : '#e2e8f0'}; margin-bottom: 8px; cursor: pointer;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 24px;">🎁</span>
-            <div>
-              <div style="font-size: 13px; font-weight: 800; color: #0f172a;">${c.claimed ? `Won ₹${c.reward}` : "Unscratched Card"}</div>
-              <div style="font-size: 11px; font-weight: 600; color: #64748b;">${new Date(c.createdAt || Date.now()).toLocaleDateString()}</div>
-            </div>
-          </div>
-          <span style="font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: ${c.claimed ? '#dcfce7' : '#fef08a'}; color: ${c.claimed ? '#15803d' : '#854d0e'};">
-            ${c.claimed ? "Claimed" : "Tap to Scratch"}
-          </span>
-        </div>
-      `).join("") : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">No scratch cards yet. Refer a friend to earn one!</div>`;
+    function openSupportChat() {
+      const handle = (STATE.publicConfig.supportUsername || "@JoinoraSupport").replace("@", "");
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(`https://t.me/${handle}`);
+      else showTelegramOnlyScreen();
     }
 
-    function renderReferrals() {
-      const verified = APP_STATE.referrals.filter((r) => r.status === "VERIFIED");
-      const pending = APP_STATE.referrals.filter((r) => r.status !== "VERIFIED");
-      document.getElementById("ref-stat-success").textContent = verified.length;
-      document.getElementById("ref-stat-pending").textContent = pending.length;
-
-      document.getElementById("referral-history-list").innerHTML = APP_STATE.referrals.length ? APP_STATE.referrals.map((r) => `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; border-radius: 13px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 8px;">
-          <div>
-            <div style="font-size: 13px; font-weight: 800; color: #0f172a;">${r.referredName || "Telegram User"}</div>
-            <div style="font-size: 11px; font-weight: 600; color: #64748b;">${new Date(r.createdAt || Date.now()).toLocaleDateString()}</div>
-          </div>
-          <span style="font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: ${r.status === 'VERIFIED' ? '#dcfce7' : '#fef3c7'}; color: ${r.status === 'VERIFIED' ? '#15803d' : '#b45309'};">
-            ${r.status === "VERIFIED" ? "Verified • +1 Card" : "Pending Channels"}
-          </span>
-        </div>
-      `).join("") : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">No referrals yet. Share your link above!</div>`;
-    }
-
-    function renderTransactions() {
-      document.getElementById("wallet-transactions-list").innerHTML = APP_STATE.transactions.length ? APP_STATE.transactions.map((t) => `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid #f1f5f9;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 22px;">${t.type === "CREDIT" ? "🎁" : "💸"}</span>
-            <div>
-              <div style="font-size: 13px; font-weight: 800; color: #0f172a;">${t.title}</div>
-              <div style="font-size: 11px; font-weight: 600; color: #64748b;">${new Date(t.timestamp || Date.now()).toLocaleString()}</div>
-            </div>
-          </div>
-          <span style="font-size: 13px; font-weight: 800; color: ${t.type === 'CREDIT' ? '#16a34a' : '#dc2626'};">
-            ${t.type === "CREDIT" ? "+" : "-"} ₹${Number(t.amount).toFixed(2)}
-          </span>
-        </div>
-      `).join("") : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">No transactions recorded yet.</div>`;
-    }
-
-    function renderGplayOrders() {
-      const gplayList = APP_STATE.redeemOrders.filter((o) => o.method === "GPLAY");
-      document.getElementById("gplay-orders-list").innerHTML = gplayList.length ? gplayList.map((o) => `
-        <div style="padding: 11px; border-radius: 15px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 9px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <span style="font-size: 13.5px; font-weight: 800; color: #0f172a;">▶️ ${o.title}</span>
-            <span style="font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: ${o.status === 'Completed' ? '#dcfce7' : '#fef3c7'}; color: ${o.status === 'Completed' ? '#15803d' : '#b45309'};">
-              ${o.status}
-            </span>
-          </div>
-          ${o.code ? `
-            <div style="display: flex; align-items: center; justify-content: space-between; background: #eff6ff; border: 1px dashed #3b82f6; padding: 7px 10px; border-radius: 11px;">
-              <span style="font-family: monospace; font-size: 12.5px; font-weight: 800; color: #1e3a8a;">${o.code}</span>
-              <button class="btn-3d-blue" style="padding: 4px 10px; font-size: 11px;" onclick="copyPlayCode('${o.code}')">COPY CODE</button>
-            </div>
-          ` : `<div style="font-size: 11.5px; font-weight: 600; color: #64748b;">Awaiting genuine code from Admin...</div>`}
-        </div>
-      `).join("") : `<div style="text-align:center; font-size:12px; color:#64748b; padding:8px;">No Google Play requests yet.</div>`;
-    }
-
-    function filterRedeemHistory(type) {
-      APP_STATE.historyFilter = type;
-      ["ALL", "UPI", "GPLAY"].forEach((k) => {
-        const btn = document.getElementById(`filter-${k.toLowerCase()}`);
-        if (k === type) {
-          btn.className = "btn-3d-purple";
-          btn.style.cssText = "padding: 9px; font-size: 12.5px; border-radius: 999px;";
-        } else {
-          btn.className = "";
-          btn.style.cssText = "padding: 9px; font-size: 12.5px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;";
-        }
-      });
-      renderRedeemHistory();
-    }
-
-    function renderRedeemHistory() {
-      const filtered = APP_STATE.redeemOrders.filter((o) => APP_STATE.historyFilter === "ALL" || o.method === APP_STATE.historyFilter);
-      document.getElementById("redeem-history-container").innerHTML = filtered.length ? filtered.map((o) => {
-        const badgeBg = o.status === "Completed" ? "#dcfce7" : o.status === "Rejected" ? "#fee2e2" : "#fef3c7";
-        const badgeColor = o.status === "Completed" ? "#15803d" : o.status === "Rejected" ? "#b91c1c" : "#b45309";
-        return `
-          <div class="glass-card" style="padding: 13px 14px; margin-bottom: 10px;">
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <div style="display: flex; align-items: center; gap: 11px;">
-                <div style="width: 40px; height: 40px; border-radius: 12px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 20px;">
-                  ${o.method === "GPLAY" ? "▶️" : "💳"}
-                </div>
-                <div>
-                  <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">${o.title}</div>
-                  <div style="font-size: 11px; font-weight: 600; color: #64748b;">
-                    ${o.code ? `Code: ${o.code}` : "Via Paytm Merchant QR"} • ${new Date(o.createdAt || Date.now()).toLocaleDateString()}
-                  </div>
-                </div>
-              </div>
-              <span style="font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: ${badgeBg}; color: ${badgeColor};">
-                ${o.status}
-              </span>
-            </div>
-            ${o.code ? `
-              <button class="btn-3d-blue" style="width: 100%; margin-top: 9px; padding: 7px; font-size: 11.5px;" onclick="copyPlayCode('${o.code}')">
-                📋 COPY CODE (${o.code})
-              </button>
-            ` : ""}
-          </div>
-        `;
-      }).join("") : `<div class="glass-card" style="padding: 20px; text-align:center; font-size:12.5px; color:#64748b;">No withdrawal requests yet.</div>`;
-    }
-
-    function switchLeaderboardPeriod(period) {
-      APP_STATE.leaderboardPeriod = period;
-      const wBtn = document.getElementById("lb-tab-weekly");
-      const mBtn = document.getElementById("lb-tab-monthly");
-      if (period === "weekly") {
-        wBtn.className = "btn-3d-blue";
-        wBtn.style.cssText = "padding: 8px; font-size: 12px;";
-        mBtn.className = "";
-        mBtn.style.cssText = "padding: 8px; font-size: 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;";
-      } else {
-        mBtn.className = "btn-3d-blue";
-        mBtn.style.cssText = "padding: 8px; font-size: 12px;";
-        wBtn.className = "";
-        wBtn.style.cssText = "padding: 8px; font-size: 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer;";
-      }
-      renderLeaderboards();
-    }
-
-    function renderLeaderboards() {
-      const medalColors = ["#f59e0b", "#94a3b8", "#d97706", "#3b82f6", "#6366f1"];
-      const weekCutoff = Date.now() - 7 * 86400000;
-      const pool = APP_STATE.leaderboardPeriod === "weekly"
-        ? APP_STATE.allUsersForRank.filter((u) => Number(u.lastSeenAt || u.createdAt || 0) >= weekCutoff)
-        : APP_STATE.allUsersForRank;
-
-      if (APP_STATE.user) {
-        const myIdx = APP_STATE.allUsersForRank.findIndex((u) => String(u.telegramId) === String(APP_STATE.user.telegramId));
-        document.getElementById("user-rank-pill").textContent = myIdx >= 0 ? `Your Rank: #${myIdx + 1}` : "Your Rank: —";
-      }
-
-      const ranked = pool.slice(0, 10);
-      const buildRows = (arr) => arr.length ? arr.map((u, idx) => `
-        <div class="leaderboard-row">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <div class="rank-medal" style="background: ${medalColors[idx] || '#3b82f6'};">${idx + 1}</div>
-            <span style="font-size: 18px;">👑</span>
-            <div>
-              <div style="font-size: 13px; font-weight: 800; color: #0f172a;">${u.firstName || "User"}</div>
-              <div style="font-size: 10px; font-weight: 700; color: #64748b;">ID #${u.displayId || "000001"}</div>
-            </div>
-          </div>
-          <span style="font-size: 13px; font-weight: 800; color: #16a34a;">₹${Number(u.totalEarned || 0).toFixed(2)}</span>
-        </div>
-      `).join("") : `<div style="text-align:center; font-size:12px; color:#64748b; padding:10px;">Leaderboard updates live as real users earn rewards!</div>`;
-
-      document.getElementById("home-leaderboard-preview").innerHTML = buildRows(APP_STATE.allUsersForRank.slice(0, 3));
-      document.getElementById("full-leaderboard-list").innerHTML = buildRows(ranked);
+    function closeMiniApp() {
+      if (tg && tg.close) tg.close();
+      else showTelegramOnlyScreen();
     }
 
     let toastTimer;
@@ -2223,19 +1849,7 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
     }
 
-    function openSupportChat() {
-      const handle = APP_STATE.supportUsername.replace("@", "");
-      const url = `https://t.me/${handle}`;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else enforceTelegramOnlyEnvironment(tg);
-    }
-
-    function closeMiniApp() {
-      if (tg && tg.close) tg.close();
-      else enforceTelegramOnlyEnvironment(tg);
-    }
-
-    window.addEventListener("DOMContentLoaded", bootJoinoraApp);
+    window.addEventListener("DOMContentLoaded", runStartupFlow);
   </script>
 </body>
 </html>
