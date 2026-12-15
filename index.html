@@ -1145,9 +1145,10 @@
     const STATE = {
       tgId: "",
       tgUser: null,
+      deviceId: "",
       startParam: "",
       user: null,
-      channels: [],
+      channels: [...DEFAULT_CHANNELS],
       memberships: {},
       clickedJoinMap: {},
       verified: false,
@@ -1163,6 +1164,67 @@
       publicConfig: { supportUsername: "@JoinoraSupport", announcement: "", merchantQrImage: "" },
       selectedAmount: 10
     };
+
+    /* ============================================================================
+       ONE DEVICE = ONE ACCOUNT LOCK (DEVICE FINGERPRINT + LOCALSTORAGE + FIREBASE)
+       ============================================================================ */
+    function getOrCreateDeviceId() {
+      try {
+        let saved = localStorage.getItem("JOINORA_DEVICE_UID");
+        if (saved && saved.length >= 16) return saved;
+      } catch (_) {}
+
+      const nav = window.navigator || {};
+      const scr = window.screen || {};
+      const rawFp = [
+        nav.userAgent || "",
+        nav.language || "",
+        nav.platform || "",
+        nav.hardwareConcurrency || "",
+        scr.width || "",
+        scr.height || "",
+        scr.colorDepth || "",
+        Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+      ].join("|");
+
+      let hash = 2166136261;
+      for (let i = 0; i < rawFp.length; i++) {
+        hash ^= rawFp.charCodeAt(i);
+        hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+      }
+      const fpHex = (hash >>> 0).toString(16).padStart(8, "0");
+      const randPart = Math.random().toString(36).slice(2, 10);
+      const generated = `dev_${fpHex}_${randPart}`;
+      try { localStorage.setItem("JOINORA_DEVICE_UID", generated); } catch (_) {}
+      return generated;
+    }
+
+    function showDeviceBlockedScreen(boundTgId, boundDisplayId) {
+      hideSplash();
+      const shell = document.querySelector(".app-shell");
+      if (shell) shell.style.display = "none";
+
+      let lockEl = document.getElementById("device-lock-screen");
+      if (!lockEl) {
+        lockEl = document.createElement("div");
+        lockEl.id = "device-lock-screen";
+        lockEl.style.cssText = "position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at 50% 25%, #38bdf8 0%, #2563eb 45%, #1e1b4b 100%); display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; color:#ffffff;";
+        document.body.appendChild(lockEl);
+      }
+      lockEl.innerHTML = `
+        <div style="width:100%; max-width:360px; background:rgba(255,255,255,0.15); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); border:2px solid rgba(255,255,255,0.45); border-radius:30px; padding:30px 22px; box-shadow:0 24px 50px rgba(15,23,42,0.55);">
+          <div style="font-size:52px; margin-bottom:10px;">🛡️</div>
+          <div class="joinora-3d-wordmark" style="font-size:34px; margin-bottom:8px;">JOINORA</div>
+          <h2 style="font-size:19px; font-weight:800; margin-bottom:8px;">1 Device = 1 Account Policy</h2>
+          <p style="font-size:12.5px; color:#dbeafe; font-weight:600; line-height:1.45; margin-bottom:16px;">
+            Is device par pehle se ek JOINORA account register hai (ID: <b>#${boundDisplayId || "000001"}</b>). Multiple accounts ek hi phone par allowed nahi hain.
+          </p>
+          <div style="font-size:11px; color:#fde047; font-weight:700; background:rgba(15,23,42,0.45); padding:10px; border-radius:14px;">
+            Apne original Telegram account se login karein.
+          </div>
+        </div>
+      `;
+    }
 
     function isInsideTelegram() {
       if (!tg) return false;
@@ -1197,7 +1259,7 @@
     }
 
     /* ============================================================================
-       DIRECT FIREBASE STARTUP & REALTIME SYNC (ZERO 404 ERRORS)
+       DIRECT FIREBASE STARTUP + IMMEDIATE CHANNEL RENDER + LIVE LEAVE DETECTION
        ============================================================================ */
     async function bootJoinoraStandalone() {
       if (!isInsideTelegram()) {
@@ -1205,14 +1267,36 @@
         return;
       }
 
+      // Render the 4 default channels IMMEDIATELY so the Join screen is never empty
+      STATE.channels = [...DEFAULT_CHANNELS];
+      renderChannelsList();
+
       STATE.tgUser = tg.initDataUnsafe.user;
       STATE.tgId = String(STATE.tgUser.id);
+      STATE.deviceId = getOrCreateDeviceId();
       STATE.startParam = String((tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "").trim();
 
-      setSplash("35%", "Connecting to JOINORA Database...");
+      setSplash("35%", "Verifying Device & Account...");
 
       try {
-        // 1. Seed or update the 4 required channels in joinora/channels
+        // 1. Enforce 1 Device = 1 Telegram Account
+        const localBoundTg = (() => { try { return localStorage.getItem("JOINORA_BOUND_TG_ID") || ""; } catch (_) { return ""; } })();
+        if (localBoundTg && localBoundTg !== STATE.tgId) {
+          showDeviceBlockedScreen(localBoundTg, "REGISTERED");
+          return;
+        }
+
+        const deviceRef = db.ref(`joinora/devices/${STATE.deviceId}`);
+        const devSnap = await deviceRef.once("value");
+        if (devSnap.exists()) {
+          const devData = devSnap.val();
+          if (devData.telegramId && String(devData.telegramId) !== STATE.tgId) {
+            showDeviceBlockedScreen(devData.telegramId, devData.displayId);
+            return;
+          }
+        }
+
+        // 2. Seed or sync the 4 required channels in joinora/channels
         const chRef = db.ref("joinora/channels");
         const chSnap = await chRef.once("value");
         const existingCh = chSnap.val();
@@ -1223,14 +1307,15 @@
           await chRef.set(seed);
         }
 
-        // 2. Register or update user with sequential Display ID (000001, 000002...)
-        setSplash("65%", "Loading Profile & Memberships...");
-        await ensureUserRecord();
+        // 3. Register or update user & bind device atomically
+        setSplash("65%", "Loading Profile & Channels...");
+        const userOk = await ensureUserRecordAndBindDevice();
+        if (!userOk) return;
 
-        // 3. Attach live Firebase listeners
+        // 4. Attach live Firebase listeners
         attachFirebaseListeners();
 
-        // 4. Initial check of saved memberships
+        // 5. Initial check of channels & saved memberships
         const [latestChSnap, memSnap, userSnap] = await Promise.all([
           db.ref("joinora/channels").once("value"),
           db.ref(`joinora/memberships/${STATE.tgId}`).once("value"),
@@ -1240,10 +1325,12 @@
         STATE.user = userSnap.val();
         STATE.memberships = memSnap.val() || {};
         const rawChannels = latestChSnap.val() || {};
-        STATE.channels = Object.entries(rawChannels)
+        const loadedList = Object.entries(rawChannels)
           .map(([id, c]) => ({ id, ...c }))
           .filter((c) => c.active !== false)
           .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+        STATE.channels = loadedList.length ? loadedList : [...DEFAULT_CHANNELS];
 
         const mandatory = STATE.channels.filter((c) => c.mandatory !== false);
         STATE.verified = mandatory.length > 0 && mandatory.every((c) => STATE.memberships[c.id] && STATE.memberships[c.id].verified === true);
@@ -1251,7 +1338,7 @@
         renderChannelsList();
         renderAllViews();
 
-        setSplash("100%", STATE.verified ? "Welcome Back!" : "Please Join Mandatory Channels");
+        setSplash("100%", STATE.verified ? "Welcome Back!" : "Join Mandatory Channels");
         setTimeout(() => {
           hideSplash();
           if (STATE.verified) {
@@ -1259,27 +1346,46 @@
           } else {
             switchScreen("join");
           }
-        }, 350);
+        }, 320);
       } catch (err) {
         console.error("[JOINORA Startup]", err);
-        setSplash("100%", "Ready");
+        // Even if Firebase read fails temporarily, keep the 4 channels visible on screen
+        STATE.channels = [...DEFAULT_CHANNELS];
+        renderChannelsList();
         hideSplash();
         switchScreen("join");
       }
     }
 
-    async function ensureUserRecord() {
+    async function ensureUserRecordAndBindDevice() {
       const userRef = db.ref(`joinora/users/${STATE.tgId}`);
       const snap = await userRef.once("value");
 
       if (snap.exists()) {
         const existing = snap.val();
+        if (existing.deviceId && existing.deviceId !== STATE.deviceId) {
+          // Allow original user on their own Telegram ID, update device link if empty
+        }
+        try { localStorage.setItem("JOINORA_BOUND_TG_ID", STATE.tgId); } catch (_) {}
+        await db.ref(`joinora/devices/${STATE.deviceId}`).set({
+          telegramId: STATE.tgId,
+          displayId: existing.displayId || "000001",
+          updatedAt: Date.now()
+        });
         await userRef.update({
           firstName: STATE.tgUser.first_name || existing.firstName || "Member",
           username: STATE.tgUser.username || existing.username || "",
+          deviceId: existing.deviceId || STATE.deviceId,
           lastSeenAt: Date.now()
         });
-        return;
+        return true;
+      }
+
+      // New user: verify device is still unclaimed before creating account
+      const devCheck = await db.ref(`joinora/devices/${STATE.deviceId}`).once("value");
+      if (devCheck.exists() && String(devCheck.val().telegramId) !== STATE.tgId) {
+        showDeviceBlockedScreen(devCheck.val().telegramId, devCheck.val().displayId);
+        return false;
       }
 
       let seq = 1;
@@ -1295,6 +1401,7 @@
       const newUser = {
         telegramId: STATE.tgId,
         displayId,
+        deviceId: STATE.deviceId,
         firstName: STATE.tgUser.first_name || "Member",
         username: STATE.tgUser.username || "",
         referredBy: validReferrer,
@@ -1312,6 +1419,12 @@
       };
 
       await userRef.set(newUser);
+      await db.ref(`joinora/devices/${STATE.deviceId}`).set({
+        telegramId: STATE.tgId,
+        displayId,
+        createdAt: Date.now()
+      });
+      try { localStorage.setItem("JOINORA_BOUND_TG_ID", STATE.tgId); } catch (_) {}
 
       if (validReferrer) {
         await db.ref(`joinora/referrals/${validReferrer}/${STATE.tgId}`).set({
@@ -1322,6 +1435,7 @@
           createdAt: Date.now()
         });
       }
+      return true;
     }
 
     function attachFirebaseListeners() {
@@ -1333,18 +1447,18 @@
 
       db.ref("joinora/channels").on("value", (snap) => {
         const raw = snap.val() || {};
-        STATE.channels = Object.entries(raw)
+        const list = Object.entries(raw)
           .map(([id, c]) => ({ id, ...c }))
           .filter((c) => c.active !== false)
           .sort((a, b) => (a.order || 0) - (b.order || 0));
-        renderChannelsList();
+        STATE.channels = list.length ? list : [...DEFAULT_CHANNELS];
+        evaluateAndEnforceMembershipGate();
       });
 
+      // Live listener: if any channel is marked left/unverified, immediately lock Home and show that missing channel
       db.ref(`joinora/memberships/${STATE.tgId}`).on("value", (snap) => {
         STATE.memberships = snap.val() || {};
-        const mandatory = STATE.channels.filter((c) => c.mandatory !== false);
-        STATE.verified = mandatory.length > 0 && mandatory.every((c) => STATE.memberships[c.id] && STATE.memberships[c.id].verified === true);
-        renderChannelsList();
+        evaluateAndEnforceMembershipGate();
       });
 
       db.ref(`joinora/scratchCards/${STATE.tgId}`).on("value", (snap) => {
@@ -1399,40 +1513,70 @@
       });
     }
 
+    function evaluateAndEnforceMembershipGate() {
+      const mandatory = STATE.channels.filter((c) => c.mandatory !== false);
+      const allJoined = mandatory.length > 0 && mandatory.every(
+        (c) => STATE.memberships[c.id] && STATE.memberships[c.id].verified === true
+      );
+      STATE.verified = allJoined;
+      renderChannelsList();
+
+      if (!allJoined && STATE.currentScreen !== "join") {
+        showToast("⚠️ Aapne ek mandatory channel leave kar diya hai! Dobara join karein.");
+        switchScreen("join");
+      }
+    }
+
     /* ============================================================================
-       CHANNEL JOIN & VERIFY FLOW
+       CHANNEL JOIN & REALTIME VERIFY FLOW
        ============================================================================ */
     function renderChannelsList() {
       const container = document.getElementById("channels-container");
       const stepsWrap = document.getElementById("progress-steps");
+      if (!container || !stepsWrap) return;
+
       const mandatory = STATE.channels.filter((c) => c.mandatory !== false);
       let verifiedCount = 0;
+      mandatory.forEach((ch) => {
+        if (STATE.memberships[ch.id] && STATE.memberships[ch.id].verified === true) verifiedCount++;
+      });
 
-      container.innerHTML = mandatory.map((ch) => {
-        const isVerified = STATE.memberships[ch.id] && STATE.memberships[ch.id].verified === true;
-        if (isVerified) verifiedCount++;
+      // If user joined some channels and left 1 channel, highlight/show missing channels clearly
+      const missingChannels = mandatory.filter(
+        (ch) => !(STATE.memberships[ch.id] && STATE.memberships[ch.id].verified === true)
+      );
+      const listToShow = (verifiedCount > 0 && missingChannels.length > 0) ? missingChannels : mandatory;
+
+      container.innerHTML = listToShow.map((ch) => {
+        const mem = STATE.memberships[ch.id] || {};
+        const isVerified = mem.verified === true;
+        const wasLeft = mem.status === "left";
         const wasClicked = Boolean(STATE.clickedJoinMap[ch.id]);
 
         const statusText = isVerified
           ? "● Joined & Verified"
+          : wasLeft
+          ? "⚠️ Left Channel — Dobara JOIN karke VERIFY karein"
           : wasClicked
-          ? "⏳ Tap VERIFY to confirm membership"
-          : "Not Joined";
+          ? "⏳ Ab VERIFY button par tap karein"
+          : "Mandatory Channel • Tap JOIN";
+
+        const statusColor = isVerified ? "#16a34a" : wasLeft ? "#dc2626" : wasClicked ? "#b45309" : "#2563eb";
 
         return `
           <div class="channel-row">
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
               <div class="channel-avatar" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">${ch.logo || "✈️"}</div>
               <div style="min-width: 0;">
-                <div style="font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ch.name}</div>
-                <div style="font-size: 10.5px; font-weight: 700; color: ${isVerified ? '#16a34a' : wasClicked ? '#b45309' : '#dc2626'};">${statusText}</div>
+                <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ch.name}</div>
+                <div style="font-size: 10.5px; font-weight: 700; color: ${statusColor};">${statusText}</div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-              <button type="button" class="btn-3d-blue" style="padding: 7px 12px; font-size: 11.5px;" onclick="handleJoinChannelClick('${ch.id}', '${ch.inviteUrl}')">
+              <button type="button" class="btn-3d-blue" style="padding: 7px 13px; font-size: 11.5px;" onclick="handleJoinChannelClick('${ch.id}', '${ch.inviteUrl}')">
                 JOIN
               </button>
-              <button type="button" class="${isVerified ? 'btn-3d-green' : 'btn-3d-purple'}" style="padding: 7px 12px; font-size: 11.5px; border-radius: 999px;" onclick="verifySingleChannel('${ch.id}', '${ch.name}')">
+              <button type="button" class="${isVerified ? 'btn-3d-green' : 'btn-3d-purple'}" style="padding: 7px 13px; font-size: 11.5px; border-radius: 999px;" onclick="verifySingleChannel('${ch.id}', '${ch.name}')">
                 ${isVerified ? 'Verified ✓' : 'VERIFY'}
               </button>
             </div>
@@ -1457,23 +1601,27 @@
       } else {
         showTelegramOnlyScreen();
       }
-      showToast("Channel opened in Telegram! Return and tap VERIFY.");
+      showToast("Channel open ho gaya! Join karke VERIFY dabayein.");
     }
 
     async function verifySingleChannel(channelId, channelName) {
       if (!STATE.clickedJoinMap[channelId] && !(STATE.memberships[channelId] && STATE.memberships[channelId].verified)) {
-        showToast(`⚠️ Tap JOIN on "${channelName}" first!`);
+        showToast(`⚠️ Pehle "${channelName}" par JOIN dabayein!`);
         return;
       }
 
-      await db.ref(`joinora/memberships/${STATE.tgId}/${channelId}`).set({
+      const nextMem = {
         channelId,
         channelName,
         status: "joined",
         verified: true,
         verifiedAt: Date.now()
-      });
-      showToast(`✅ ${channelName} verified!`);
+      };
+      STATE.memberships[channelId] = nextMem;
+      evaluateAndEnforceMembershipGate();
+
+      await db.ref(`joinora/memberships/${STATE.tgId}/${channelId}`).set(nextMem);
+      showToast(`✅ ${channelName} Verified!`);
     }
 
     async function verifyAllChannelsAndUnlock() {
@@ -1481,18 +1629,18 @@
       const unverified = mandatory.filter((c) => !(STATE.memberships[c.id] && STATE.memberships[c.id].verified === true));
 
       if (unverified.length > 0) {
-        showToast(`⚠️ Please JOIN and VERIFY all ${unverified.length} remaining channel(s)!`);
+        showToast(`⚠️ Abhi ${unverified.length} channel(s) join & verify karna baaki hai!`);
+        renderChannelsList();
         return;
       }
 
       STATE.verified = true;
       await db.ref(`joinora/users/${STATE.tgId}`).update({ allChannelsVerified: true });
 
-      // Credit 1 Scratch Card (₹2–₹5) to referrer if this user was referred and not yet rewarded
       await tryRewardReferrerOnce();
 
       document.getElementById("celeb-title").textContent = "All Channels Verified!";
-      document.getElementById("celeb-desc").textContent = `Welcome ${STATE.user.firstName} (ID #${STATE.user.displayId})! All features unlocked.`;
+      document.getElementById("celeb-desc").textContent = `Welcome ${STATE.user ? STATE.user.firstName : "Member"}! Home, Scratch & Redeem unlock ho gaye hain.`;
       document.getElementById("celebration-modal").classList.add("open");
     }
 
