@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>JOINORA — Join • Refer • Scratch • Redeem</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1137,14 +1138,28 @@
        - Supports chat_join_request Pending status & re-verification
        - Direct Mini App referral link: https://t.me/Joinora_bot/app?startapp=ref_USERID
        ============================================================================ */
+    const BLOCKED_LEGACY_HOSTS = ["quizly-earn.vercel.app"];
+    function isAllowedBackendUrl(u) {
+      if (!u || !/^https?:\/\//i.test(u)) return false;
+      return !BLOCKED_LEGACY_HOSTS.some((bad) => u.toLowerCase().includes(bad));
+    }
     const urlBackendParam = new URLSearchParams(window.location.search).get("api");
-    if (urlBackendParam && /^https?:\/\//i.test(urlBackendParam)) {
+    if (isAllowedBackendUrl(urlBackendParam)) {
       try { localStorage.setItem("JOINORA_API_BASE", urlBackendParam.replace(/\/$/, "")); } catch (_) {}
     }
+    const configuredCentralUrl = (window.JOINORA_CONFIG && window.JOINORA_CONFIG.BACKEND_URL) || window.JOINORA_BACKEND_URL || "";
+    const storedUrl = (() => {
+      try {
+        const saved = localStorage.getItem("JOINORA_API_BASE") || "";
+        return isAllowedBackendUrl(saved) ? saved : "";
+      } catch (_) {
+        return "";
+      }
+    })();
     const API_BASE = (
-      urlBackendParam ||
-      window.JOINORA_BACKEND_URL ||
-      (() => { try { return localStorage.getItem("JOINORA_API_BASE") || ""; } catch (_) { return ""; } })()
+      (isAllowedBackendUrl(urlBackendParam) ? urlBackendParam : "") ||
+      (isAllowedBackendUrl(configuredCentralUrl) ? configuredCentralUrl : "") ||
+      storedUrl
     ).replace(/\/$/, "");
 
     const REQUEST_TIMEOUT_MS = 9000;
