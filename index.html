@@ -1606,7 +1606,7 @@
 
     async function runRealTelegramVerification(channelsToCheck) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 9000);
+      const timer = setTimeout(() => controller.abort(), 4500);
       try {
         const res = await fetch("/api/verify", {
           method: "POST",
@@ -1634,7 +1634,7 @@
       const chObj = STATE.channels.find((c) => c.id === channelId);
       if (!chObj) return;
 
-      showToast(`⏳ Checking ${channelName} on Telegram...`);
+      showToast(`Checking ${channelName}...`);
       try {
         const apiRes = await runRealTelegramVerification([chObj]);
         if (!apiRes || !apiRes.ok) {
@@ -1708,8 +1708,8 @@
           updates[ch.id] = rec;
         }
 
-        await db.ref(`joinora/memberships/${STATE.tgId}`).set(updates);
         evaluateAndEnforceMembershipGate();
+        db.ref(`joinora/memberships/${STATE.tgId}`).set(updates).catch(() => {});
 
         if (!allOk) {
           showToast(firstError ? `⚠️ ${firstError}` : "⚠️ Pehle sabhi mandatory channels join karein!");
@@ -1717,8 +1717,8 @@
         }
 
         STATE.verified = true;
-        await db.ref(`joinora/users/${STATE.tgId}`).update({ allChannelsVerified: true });
-        await tryRewardReferrerOnce();
+        db.ref(`joinora/users/${STATE.tgId}`).update({ allChannelsVerified: true }).catch(() => {});
+        tryRewardReferrerOnce().catch(() => {});
 
         document.getElementById("celeb-title").textContent = "All Channels Verified!";
         document.getElementById("celeb-desc").textContent = `Welcome ${STATE.user ? STATE.user.firstName : "Member"}! Home, Scratch & Redeem unlock ho gaye hain.`;
