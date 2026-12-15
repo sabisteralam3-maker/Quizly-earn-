@@ -1,7 +1,0 @@
-{
-  "version": 2,
-  "rewrites": [
-    { "source": "/api/verify", "destination": "/api/verify.js" },
-    { "source": "/telegram/webhook", "destination": "/api/verify.js" }
-  ]
-}
