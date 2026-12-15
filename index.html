@@ -726,7 +726,7 @@
 
       <div class="glass-card" style="padding: 14px 16px; text-align: center; margin-top: 12px;">
         <div style="font-size: 14px; font-weight: 800; color: #1e293b;">
-          Verified Channels <span id="join-counter" style="color: #2563eb;">(0/5)</span>
+          Verified Channels <span id="join-counter" style="color: #2563eb;">(0/4)</span>
         </div>
 
         <div class="progress-steps" id="progress-steps">
@@ -1139,8 +1139,7 @@
       { id: "ch_1", name: "Joinora VIP Loot", inviteUrl: "https://t.me/+-RdwIBon04cyYjVl", logo: "✈️", mandatory: true, active: true, order: 1 },
       { id: "ch_2", name: "Tech By Raaj", inviteUrl: "https://t.me/Techbyraaj_143", logo: "👑", mandatory: true, active: true, order: 2 },
       { id: "ch_3", name: "Tricky Sofiya", inviteUrl: "https://t.me/trickysofiya", logo: "⭐", mandatory: true, active: true, order: 3 },
-      { id: "ch_4", name: "Rajesh Yadav Official", inviteUrl: "https://t.me/Rajeshyadav_076", logo: "🚀", mandatory: true, active: true, order: 4 },
-      { id: "ch_5", name: "Subham Loots", inviteUrl: "https://t.me/Subham_Loots", logo: "🏆", mandatory: true, active: true, order: 5 }
+      { id: "ch_4", name: "Subham Loots", inviteUrl: "https://t.me/Subham_Loots", logo: "🏆", mandatory: true, active: true, order: 4 }
     ];
 
     const STATE = {
@@ -1213,10 +1212,12 @@
       setSplash("35%", "Connecting to JOINORA Database...");
 
       try {
-        // 1. Seed default 5 channels if joinora/channels is empty
+        // 1. Seed or update the 4 required channels in joinora/channels
         const chRef = db.ref("joinora/channels");
         const chSnap = await chRef.once("value");
-        if (!chSnap.exists()) {
+        const existingCh = chSnap.val();
+        const hasOldFifth = existingCh && Object.values(existingCh).some((c) => String(c.inviteUrl || "").includes("Rajeshyadav_076"));
+        if (!chSnap.exists() || hasOldFifth) {
           const seed = {};
           DEFAULT_CHANNELS.forEach((c) => { seed[c.id] = c; });
           await chRef.set(seed);
