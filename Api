@@ -1,0 +1,150 @@
+const crypto = require('crypto');
+
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const FIREBASE_DB_URL =
+  process.env.FIREBASE_DATABASE_URL ||
+  'https://quiz-loot-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+function verifyTelegramInitData(rawInitData) {
+  if (!rawInitData) throw new Error('Missing Telegram initData');
+  const params = new URLSearchParams(rawInitData);
+  const hash = params.get('hash');
+  if (!hash) throw new Error('Missing hash');
+
+  params.delete('hash');
+  const checkString = Array.from(params.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+
+  const secretKey = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  const computed = crypto.createHmac('sha256', secretKey).update(checkString).digest('hex');
+  if (computed !== hash) throw new Error('Invalid Telegram signature');
+
+  return JSON.parse(params.get('user'));
+}
+
+async function callTelegram(method, payload) {
+  const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-telegram-init-data');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (!BOT_TOKEN) {
+    return res.status(500).json({
+      ok: false,
+      error: 'Vercel Environment Variable TELEGRAM_BOT_TOKEN missing!'
+    });
+  }
+
+  try {
+    // 1. Handle Telegram Webhook (Real-time leave & join request tracking)
+    if (req.body && (req.body.update_id || req.body.chat_member || req.body.chat_join_request || req.body.message)) {
+      const update = req.body;
+      if (update.message && update.message.text && update.message.text.startsWith('/start')) {
+        await callTelegram('sendMessage', {
+          chat_id: update.message.from.id,
+          text: `👑 <b>Welcome to JOINORA, ${update.message.from.first_name}!</b>\nJoin all mandatory channels, refer friends & scratch to win ₹2–₹5!`,
+          parse_mode: 'HTML',
+          reply_markup: {
+            inline_keyboard: [[{ text: '🚀 Open JOINORA App', url: 'https://t.me/Joinora_bot/app' }]]
+          }
+        });
+      }
+      if (update.chat_member) {
+        const chat = update.chat_member.chat;
+        const member = update.chat_member.new_chat_member;
+        const tgId = String(member.user.id);
+        const joined = ['creator', 'administrator', 'member'].includes(member.status) ||
+          (member.status === 'restricted' && member.is_member === true);
+
+        const chRes = await fetch(`${FIREBASE_DB_URL}/joinora/channels.json`);
+        const channels = (await chRes.json()) || {};
+        for (const [chId, ch] of Object.entries(channels)) {
+          const matchId = String(ch.chatId || '') === String(chat.id);
+          const matchUser = chat.username && String(ch.chatId || '').toLowerCase() === `@${chat.username}`.toLowerCase();
+          if (matchId || matchUser) {
+            await fetch(`${FIREBASE_DB_URL}/joinora/memberships/${tgId}/${chId}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                channelId: chId,
+                channelName: ch.name,
+                status: joined ? 'joined' : 'left',
+                verified: joined,
+                updatedAt: Date.now()
+              })
+            });
+          }
+        }
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    // 2. Verify Mini App User Membership via Telegram getChatMember
+    const tgUser = verifyTelegramInitData(req.headers['x-telegram-init-data']);
+    const tgId = String(tgUser.id);
+    const { channels } = req.body || {};
+
+    if (!Array.isArray(channels) || channels.length === 0) {
+      return res.status(400).json({ ok: false, error: 'No channels provided for verification' });
+    }
+
+    const results = {};
+    for (const ch of channels) {
+      const chatIdentifier = String(ch.chatId || '').trim();
+      if (!chatIdentifier) {
+        results[ch.id] = {
+          channelId: ch.id,
+          channelName: ch.name,
+          verified: false,
+          status: 'missing_chat_id',
+          error: 'Set numeric Chat ID (-100...) in Admin Panel'
+        };
+        continue;
+      }
+
+      const tgRes = await callTelegram('getChatMember', {
+        chat_id: chatIdentifier,
+        user_id: Number(tgId)
+      });
+
+      if (!tgRes.ok) {
+        results[ch.id] = {
+          channelId: ch.id,
+          channelName: ch.name,
+          verified: false,
+          status: 'api_error',
+          error: tgRes.description || 'Make @Joinora_bot Admin in this channel'
+        };
+        continue;
+      }
+
+      const st = tgRes.result.status;
+      const isMember =
+        st === 'creator' ||
+        st === 'administrator' ||
+        st === 'member' ||
+        (st === 'restricted' && tgRes.result.is_member === true);
+
+      results[ch.id] = {
+        channelId: ch.id,
+        channelName: ch.name,
+        verified: isMember,
+        status: isMember ? 'joined' : (st === 'left' || st === 'kicked' ? 'left' : 'not_joined')
+      };
+    }
+
+    return res.status(200).json({ ok: true, results });
+  } catch (err) {
+    return res.status(401).json({ ok: false, error: err.message });
+  }
+};
