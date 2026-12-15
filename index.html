@@ -33,6 +33,7 @@
       padding: 0;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
       user-select: none;
     }
 
@@ -97,8 +98,7 @@
     /* 3D Liquid Glass Cards & Glossy Buttons */
     .glass-card {
       background: var(--card-glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.96);
       border: 1.5px solid var(--card-border);
       border-radius: 22px;
       box-shadow: 0 12px 28px -6px rgba(23, 56, 165, 0.16), inset 0 2px 4px rgba(255, 255, 255, 0.95);
@@ -1136,10 +1136,10 @@
     }
 
     const DEFAULT_CHANNELS = [
-      { id: "ch_1", name: "Joinora VIP Loot", inviteUrl: "https://t.me/+-RdwIBon04cyYjVl", logo: "✈️", mandatory: true, active: true, order: 1 },
-      { id: "ch_2", name: "Tech By Raaj", inviteUrl: "https://t.me/Techbyraaj_143", logo: "👑", mandatory: true, active: true, order: 2 },
-      { id: "ch_3", name: "Tricky Sofiya", inviteUrl: "https://t.me/trickysofiya", logo: "⭐", mandatory: true, active: true, order: 3 },
-      { id: "ch_4", name: "Subham Loots", inviteUrl: "https://t.me/Subham_Loots", logo: "🏆", mandatory: true, active: true, order: 4 }
+      { id: "ch_1", name: "Joinora VIP Loot", inviteUrl: "https://t.me/+-RdwIBon04cyYjVl", chatId: "", logo: "✈️", mandatory: true, active: true, order: 1 },
+      { id: "ch_2", name: "Tech By Raaj", inviteUrl: "https://t.me/Techbyraaj_143", chatId: "@Techbyraaj_143", logo: "👑", mandatory: true, active: true, order: 2 },
+      { id: "ch_3", name: "Tricky Sofiya", inviteUrl: "https://t.me/trickysofiya", chatId: "@trickysofiya", logo: "⭐", mandatory: true, active: true, order: 3 },
+      { id: "ch_4", name: "Subham Loots", inviteUrl: "https://t.me/Subham_Loots", chatId: "@Subham_Loots", logo: "🏆", mandatory: true, active: true, order: 4 }
     ];
 
     const STATE = {
@@ -1604,44 +1604,131 @@
       showToast("Channel open ho gaya! Join karke VERIFY dabayein.");
     }
 
-    async function verifySingleChannel(channelId, channelName) {
-      if (!STATE.clickedJoinMap[channelId] && !(STATE.memberships[channelId] && STATE.memberships[channelId].verified)) {
-        showToast(`⚠️ Pehle "${channelName}" par JOIN dabayein!`);
-        return;
+    async function runRealTelegramVerification(channelsToCheck) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
+      try {
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-telegram-init-data": tg ? String(tg.initData || "") : ""
+          },
+          body: JSON.stringify({ channels: channelsToCheck }),
+          signal: controller.signal
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error("api/verify.js deploy nahi hua hai. GitHub repo mein api/verify.js aur vercel.json add karein.");
+        }
+        return data;
+      } finally {
+        clearTimeout(timer);
       }
+    }
 
-      const nextMem = {
-        channelId,
-        channelName,
-        status: "joined",
-        verified: true,
-        verifiedAt: Date.now()
-      };
-      STATE.memberships[channelId] = nextMem;
-      evaluateAndEnforceMembershipGate();
+    async function verifySingleChannel(channelId, channelName) {
+      const chObj = STATE.channels.find((c) => c.id === channelId);
+      if (!chObj) return;
 
-      await db.ref(`joinora/memberships/${STATE.tgId}/${channelId}`).set(nextMem);
-      showToast(`✅ ${channelName} Verified!`);
+      showToast(`⏳ Checking ${channelName} on Telegram...`);
+      try {
+        const apiRes = await runRealTelegramVerification([chObj]);
+        if (!apiRes || !apiRes.ok) {
+          showToast(`❌ ${(apiRes && apiRes.error) || "Verification failed"}`);
+          return;
+        }
+        const info = apiRes.results && apiRes.results[channelId];
+        if (!info || !info.verified) {
+          const reason = (info && info.error) ? info.error : "Aapne abhi tak yeh channel join nahi kiya hai!";
+          STATE.memberships[channelId] = {
+            channelId,
+            channelName,
+            status: (info && info.status) || "not_joined",
+            verified: false,
+            checkedAt: Date.now()
+          };
+          await db.ref(`joinora/memberships/${STATE.tgId}/${channelId}`).set(STATE.memberships[channelId]);
+          evaluateAndEnforceMembershipGate();
+          showToast(`❌ ${reason}`);
+          return;
+        }
+
+        const nextMem = {
+          channelId,
+          channelName,
+          status: "joined",
+          verified: true,
+          verifiedAt: Date.now()
+        };
+        STATE.memberships[channelId] = nextMem;
+        await db.ref(`joinora/memberships/${STATE.tgId}/${channelId}`).set(nextMem);
+        evaluateAndEnforceMembershipGate();
+        showToast(`✅ ${channelName} Verified!`);
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
     }
 
     async function verifyAllChannelsAndUnlock() {
-      const mandatory = STATE.channels.filter((c) => c.mandatory !== false);
-      const unverified = mandatory.filter((c) => !(STATE.memberships[c.id] && STATE.memberships[c.id].verified === true));
+      const btn = document.getElementById("btn-verify-all");
+      btn.disabled = true;
+      btn.textContent = "⏳ Checking Real Membership...";
 
-      if (unverified.length > 0) {
-        showToast(`⚠️ Abhi ${unverified.length} channel(s) join & verify karna baaki hai!`);
-        renderChannelsList();
-        return;
+      try {
+        const mandatory = STATE.channels.filter((c) => c.mandatory !== false);
+        const apiRes = await runRealTelegramVerification(mandatory);
+
+        if (!apiRes || !apiRes.ok) {
+          showToast(`❌ ${(apiRes && apiRes.error) || "Verification failed"}`);
+          return;
+        }
+
+        const updates = {};
+        let allOk = true;
+        let firstError = "";
+
+        for (const ch of mandatory) {
+          const info = (apiRes.results && apiRes.results[ch.id]) || { verified: false, status: "not_joined" };
+          if (!info.verified) {
+            allOk = false;
+            if (!firstError && info.error) firstError = info.error;
+          }
+          const rec = {
+            channelId: ch.id,
+            channelName: ch.name,
+            status: info.status || (info.verified ? "joined" : "not_joined"),
+            verified: Boolean(info.verified),
+            checkedAt: Date.now()
+          };
+          STATE.memberships[ch.id] = rec;
+          updates[ch.id] = rec;
+        }
+
+        await db.ref(`joinora/memberships/${STATE.tgId}`).set(updates);
+        evaluateAndEnforceMembershipGate();
+
+        if (!allOk) {
+          showToast(firstError ? `⚠️ ${firstError}` : "⚠️ Pehle sabhi mandatory channels join karein!");
+          return;
+        }
+
+        STATE.verified = true;
+        await db.ref(`joinora/users/${STATE.tgId}`).update({ allChannelsVerified: true });
+        await tryRewardReferrerOnce();
+
+        document.getElementById("celeb-title").textContent = "All Channels Verified!";
+        document.getElementById("celeb-desc").textContent = `Welcome ${STATE.user ? STATE.user.firstName : "Member"}! Home, Scratch & Redeem unlock ho gaye hain.`;
+        document.getElementById("celebration-modal").classList.add("open");
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🛡️ VERIFY ALL & UNLOCK HOME";
       }
-
-      STATE.verified = true;
-      await db.ref(`joinora/users/${STATE.tgId}`).update({ allChannelsVerified: true });
-
-      await tryRewardReferrerOnce();
-
-      document.getElementById("celeb-title").textContent = "All Channels Verified!";
-      document.getElementById("celeb-desc").textContent = `Welcome ${STATE.user ? STATE.user.firstName : "Member"}! Home, Scratch & Redeem unlock ho gaye hain.`;
-      document.getElementById("celebration-modal").classList.add("open");
     }
 
     async function tryRewardReferrerOnce() {
